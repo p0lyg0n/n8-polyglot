@@ -19,9 +19,14 @@ revision sets the `MAPPER` parameter and becomes its own RBF:
 | 25 VRC2c/4b/4d | `n8_vrc25`| `map_vrc4.v` | `/EDFC/MAPS/125.RBF` |
 | 26 VRC6b    | `n8_vrc6b`| `map_vrc6.v` | `/EDFC/MAPS/126.RBF` |
 | 66 GxROM    | `n8_gxrom`| `map_simple.v` | `/EDFC/MAPS/166.RBF` |
+| 28 Action 53 | `n8_a53` | `map_a53.v`  | `/EDFC/MAPS/128.RBF`   |
+| 30 UNROM 512 | `n8_unrom512` | `map_simple.v` | `/EDFC/MAPS/130.RBF` |
+| 31 NSF      | `n8_m31`  | `map_simple.v` | `/EDFC/MAPS/131.RBF` |
+| 18 SS88006  | `n8_ss88006` | `map_ss88006.v` | `/EDFC/MAPS/118.RBF` |
 | 69 FME-7    | `n8_fme7` | `map_fme7.v` | `/EDFC/MAPS/169.RBF`   |
 | 71 Camerica | `n8_camerica` | `map_simple.v` | `/EDFC/MAPS/171.RBF` |
 | 11 Color Dreams | `n8_cdream` | `map_simple.v` | `/EDFC/MAPS/111.RBF` |
+| 13 CPROM    | `n8_cprom` | `map_simple.v` | `/EDFC/MAPS/113.RBF` |
 | 34 BNROM / NINA-001 | `n8_m34` | `map_simple.v` | `/EDFC/MAPS/134.RBF` |
 | 4 MMC3      | `n8_mmc3` | `map_mmc3.v` | `/EDFC/MAPS/104.RBF`   |
 | 5 MMC5      | `n8_mmc5` | `map_mmc5.v` | `/EDFC/MAPS/105.RBF`   |
