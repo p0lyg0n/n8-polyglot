@@ -1,0 +1,109 @@
+# N8 Polyglot - German (DEUTSCH). Format: id<TAB>text. See en.txt.
+lang_name	DEUTSCH
+# "?" for help (SELECT) to fit 30 tiles; the screen it opens is titled clearly.
+st_help	A:MENÜ B:ZURÜCK ST:FAV SEL:?
+st_empty	(LEER)  B:ZURÜCK
+fav_add	ZU FAVORITEN HINZUGEFÜGT
+fav_del	AUS FAVORITEN ENTFERNT
+fav_full	FAVORITEN VOLL / KEIN FAV.BIN
+# "Einträge" = Windows/Explorer DE term for list items.
+pos_items	% EINTRÄGE
+pos_read	GELESEN: %
+ld_files	% DATEIEN WERDEN GELADEN
+sorting	SORTIERUNG LÄUFT
+saving	SPEICHERN...
+box_title	DATEIMENÜ
+box_load	SPIEL STARTEN
+# "Als START-Spiel" = remember as game for the START button.
+box_only	ALS STARTSPIEL
+box_info	ROM-INFO
+box_fav	FAVORIT +/-
+err_pre	FEHLER
+ld_now	WIRD GELADEN...
+e_01	SD ANTWORTET NICHT
+e_03	SD-KARTE: TIMEOUT
+e_10	SD-LESEN ABGELEHNT
+e_11	SD-LESEN: TIMEOUT
+e_20	KEINE PARTITION
+e_21	KEIN FAT32
+e_23	DEFEKTER CLUSTER
+e_24	DATEI UNVOLLSTÄNDIG
+e_40	KEINE NES-DATEI
+e_41	UNPASSENDE GRÖSSE
+e_42	KEIN TRAINER MÖGLICH
+# "Mapper" kept: standard term in German emulator community.
+# "no core for this mapper" = what the error means; "nicht unterstuetzt" does not fit.
+e_43	MAPPER OHNE CORE
+# EDFC/ folder dropped to fit 20 tiles.
+e_44	MAPROUT.BIN FEHLT
+# "Core" kept: RetroArch DE uses "Core".
+e_45	CORE-DATEI FEHLT
+# "fragmentiert" = Windows DE defrag term.
+e_46	CORE FRAGMENTIERT
+e_47	LADER ZU GROSS
+e_48	NOCH NICHT GESICHERT
+# "Fremder Spielstand" = save from another card; "Spielstand" is the Nintendo DE term for a save.
+e_4A	FREMDER SPIELSTAND
+e_4B	SPIELSTAND GEÄNDERT
+e_4C	LETZTES SPIEL FEHLT
+# EDFC/ folder dropped to fit 20 tiles.
+e_50	DISKSYS.ROM FEHLT
+e_51	UNBEK. FDS-BIOS
+e_52	KEIN FDS-IMAGE
+e_53	FDS: MAX. 4 SEITEN
+h_title	BEDIENUNG
+h_move	CURSOR BEWEGEN
+h_page	SEITE ZURÜCK/VOR
+h_open	ÖFFNEN/DATEIMENÜ
+h_back	ZURÜCK
+h_recent	ZULETZT/FAVORITEN
+h_jump	ZU ANFANGSBUCHST.
+h_sort	SORTIERUNG ÄNDERN
+h_favhow	FAVORITEN: DATEIMENÜ (A)
+h_sortnow	SORTIERUNG:
+h_lang	SPRACHE
+h_maps	UNTERST. MAPPER
+f_title	ZULETZT / FAVORITEN
+f_recent	ZULETZT GESPIELT
+f_favs	FAVORITEN
+f_keys	A:START SEL:ENTF. B:ZURÜCK
+f_none	(KEINE)
+i_title	ROM-INFO
+i_format	FORMAT
+i_sides	SEITEN
+i_game	SPIEL
+i_region	REGION
+i_bios	BIOS
+i_mapper	MAPPER
+i_prg	PRG
+i_chr	CHR
+# "Spiegel." = Spiegelung (mirroring), abbreviated to fit 8 tiles.
+i_mirror	SPIEGEL.
+i_battery	BATTERIE
+i_trainer	TRAINER
+i_support	SPIELBAR
+v_yes	JA
+v_no	NEIN
+v_yescore	JA (CORE %)
+v_nomap	? (KEIN MAPROUT.BIN)
+v_four	VIER BILDSCHIRME
+v_vert	VERTIKAL
+v_horiz	HORIZONTAL
+v_fdshdr	FDS (MIT HEADER)
+v_fdsnohdr	FDS (OHNE HEADER)
+v_ntscj	NTSC (JAPAN)
+v_ram	(RAM)
+v_readerr	LESEFEHLER
+v_notfds	KEIN FDS-IMAGE
+v_fdsmax	FDS: MAX. 4 SEITEN
+v_notnes	KEINE NES-DATEI
+k_back	B:ZURÜCK
+m_title	UNTERSTÜTZTE MAPPER: %
+m_note1	N8 POLYGLOT: UNABHÄNGIGE
+m_note2	FIRMWARE FÜR EVERDRIVE-N8-
+m_note3	KLONE, NICHT VON KRIKZZ.
+s_fail	SPIELSTAND NICHT GESICHERT
+s_retry	ERNEUT VERSUCHEN
+s_discard	SPIELSTAND VERWERFEN
+v_palfix	NTSC AUF PAL: KORR.
+v_palhint	OHNE KORR.: B+A BEIM START

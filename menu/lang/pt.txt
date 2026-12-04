@@ -1,0 +1,115 @@
+# Portuguese (neutral, Brazilian forms preferred: ARQUIVO not FICHEIRO,
+# SALVAR not GUARDAR, TELA not ECRÃ, SAVE as Brazilian gamers say).
+lang_name	PORTUGUÊS
+# "SEL:AJUDA" would be 32 chars (limit 30): "?" is the usual help symbol.
+st_help	A:MENU B:VOLTAR ST:FAV SEL:?
+st_empty	(VAZIA)  B:VOLTAR
+fav_add	ADICIONADO AOS FAVORITOS
+fav_del	REMOVIDO DOS FAVORITOS
+fav_full	FAVORITOS CHEIO / SEM FAV.BIN
+pos_items	% ITENS
+pos_read	LIDOS %
+ld_files	CARREGANDO % ARQUIVOS
+sorting	ORDENANDO
+# SALVANDO: Brazilian (PT-PT would be "A GRAVAR").
+saving	SALVANDO...
+box_title	MENU ARQUIVO
+box_load	INICIAR JOGO
+# DEFINIR START: makes this the game the START button launches.
+box_only	DEFINIR START
+box_info	INFO DA ROM
+box_fav	FAVORITO +/-
+err_pre	ERRO
+ld_now	CARREGANDO...
+e_01	SD NÃO RESPONDE
+e_03	SD: TEMPO ESGOTADO
+e_10	LEITURA SD RECUSADA
+# ESGOTOU = timed out (tempo esgotado).
+e_11	SD: LEITURA ESGOTOU
+e_20	SEM TAB. PARTIÇÕES
+e_21	NÃO É FAT32
+e_23	CLUSTER DANIFICADO
+e_24	ARQUIVO INCOMPLETO
+e_40	NÃO É ARQUIVO NES
+# SUPORT. = suportado, abbreviated to fit 20.
+e_41	TAMANHO INCOMPATÍVEL
+e_42	TRAINER INCOMPATÍVEL
+# MAPPER kept in English, as in BR emulator communities.
+e_43	MAPPER INCOMPATÍVEL
+e_44	SEM EDFC/MAPROUT.BIN
+# CORE kept (RetroArch BR uses "núcleo" but the files are called cores).
+e_45	FALTA ARQUIVO CORE
+e_46	CORE FRAGMENTADO
+# LOADER kept: technical term (carregador would be ambiguous).
+e_47	LOADER GRANDE DEMAIS
+# SAVE = battery save file (common BR gamer usage, also in Nintendo BR texts).
+e_48	SAVE NÃO GRAVADO
+e_4A	SAVE DE OUTRO CARTÃO
+e_4B	SAVE FOI ALTERADO
+# SUMIU = "is gone": informal BR, short and clear.
+e_4C	ÚLTIMO JOGO AUSENTE
+e_50	SEM EDFC/DISKSYS.ROM
+# DESCONHEC. = desconhecida.
+e_51	BIOS FDS DESCONHEC.
+e_52	NÃO É IMAGEM FDS
+e_53	FDS: MÁX. 4 LADOS
+h_title	COMO USAR
+h_move	MOVER CURSOR
+h_page	PÁG. ANTERIOR/PRÓX
+h_open	ABRIR / MENU ARQ.
+h_back	VOLTAR
+h_recent	RECENTES/FAVORITOS
+# PULAR: Brazilian (PT-PT: SALTAR).
+h_jump	PULAR PELA INICIAL
+h_sort	MUDAR ORDENAÇÃO
+h_favhow	FAVORITOS: MENU ARQUIVO (A)
+h_sortnow	ORDEM:
+h_lang	IDIOMA
+h_maps	MAPPERS COMPATÍVEIS
+f_title	RECENTES / FAVORITOS
+f_recent	JOGOS RECENTES
+f_favs	FAVORITOS
+f_keys	A:JOGAR SEL:REMOVER B:VOLTAR
+f_none	(NENHUM)
+i_title	INFO DA ROM
+i_format	FORMATO
+i_sides	LADOS
+i_game	JOGO
+i_region	REGIÃO
+i_bios	BIOS
+i_mapper	MAPPER
+i_prg	PRG
+i_chr	CHR
+# MIRROR.: mirroring kept in English (emulator convention). 8 max.
+i_mirror	MIRROR.
+i_battery	BATERIA
+i_trainer	TRAINER
+i_support	JOGÁVEL
+v_yes	SIM
+v_no	NÃO
+v_yescore	SIM (CORE %)
+v_nomap	? (SEM MAPROUT.BIN)
+# TELAS: Brazilian (PT-PT: ECRÃS).
+v_four	QUATRO TELAS
+v_vert	VERTICAL
+v_horiz	HORIZONTAL
+# CAB. = cabeçalho.
+v_fdshdr	DISCO FDS (COM CAB.)
+v_fdsnohdr	DISCO FDS (SEM CAB.)
+v_ntscj	NTSC (JAPÃO)
+v_ram	(RAM)
+v_readerr	ERRO DE LEITURA
+v_notfds	NÃO É IMAGEM FDS
+v_fdsmax	FDS: MÁX. 4 LADOS
+v_notnes	NÃO É ARQUIVO NES
+k_back	B:VOLTAR
+m_title	MAPPERS COMPATÍVEIS: %
+# legal note reflowed over three rows.
+m_note1	N8 POLYGLOT: FIRMWARE
+m_note2	INDEPENDENTE PARA CLONES DO
+m_note3	EVERDRIVE N8. NÃO É DA KRIKZZ.
+s_fail	SAVE NÃO FOI GRAVADO NO SD
+s_retry	TENTAR DE NOVO
+s_discard	DESCARTAR O SAVE
+v_palfix	NTSC EM PAL: AJUSTE
+v_palhint	SEM AJUSTE: B+A AO INICIAR

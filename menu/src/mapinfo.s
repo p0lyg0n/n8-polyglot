@@ -1,5 +1,5 @@
-; "SUPPORTED MAPPERS" screen (Select in the list): the notice that n8-open
-; is not affiliated with Krikzz (rows 3-5), then what the card's
+; "SUPPORTED MAPPERS" screen (Select on the help screen): the notice that
+; this firmware is not made by Krikzz (rows 3-5), then what the card's
 ; /EDFC/MAPROUT.BIN routes to a core - the mapper numbers with an entry
 ; (7 per line, rows MI_ROW0.., at most MI_ROWS rows), then the FDS line
 ; (entry $FE). B or Select goes back. Without MAPROUT.BIN: the list shows
@@ -10,16 +10,27 @@ MI_ROW0 = 7
 MI_ROWS = 17                ; rows 7-23 (119 numbers); FDS line at row 25
 MI_PER  = 7
 
+mi_f    = $061D             ; FDS entry ($FF: none) (LFNBUF: free here)
+
 map_info:
+    jsr vwait
+    lda #0
+    sta PPUMASK
+    jsr kc_reset            ; glyphs of this screen first: the texts use
+    lda #TG_M               ; SECBUF, which holds MAPROUT.BIN below
+    jsr tx_group
+    lda #T_V_YES
+    jsr tx_group
+    lda #T_V_NO
+    jsr tx_group
+    lda #T_K_BACK
+    jsr tx_group
     jsr read_maprout        ; SECBUF = MAPROUT.BIN (loader.s)
     bcc @ok
     sta err
     jsr menu_gfx
     jmp redraw
 @ok:
-    jsr vwait
-    lda #0
-    sta PPUMASK
     jsr clear_screen
     ldx #0                  ; count the entries (mappers 0-253)
     ldy #0
@@ -32,24 +43,8 @@ map_info:
     cpy #$FE
     bne @cnt
     stx mi_n
-    lda #1
-    ldx #MI_COL
-    jsr gotoxy
-    PRINT "SUPPORTED MAPPERS: "
-    lda mi_n
-    jsr num3
-    lda #3
-    ldx #MI_COL
-    jsr gotoxy
-    PRINT "N8-OPEN IS NOT AFFILIATED WITH"
-    lda #4
-    ldx #MI_COL
-    jsr gotoxy
-    PRINT "KRIKZZ. INDEPENDENT FIRMWARE"
-    lda #5
-    ldx #MI_COL
-    jsr gotoxy
-    PRINT "FOR EVERDRIVE N8 CLONES."
+    lda SECBUF+$FE
+    sta mi_f
     lda #MI_ROW0
     sta tmp+3               ; row
     lda #0
@@ -85,22 +80,45 @@ map_info:
     lda mi_i
     cmp #$FE
     bne @list
+    lda mi_n                ; texts last (they use SECBUF)
+    sta tx_num
+    lda #0
+    sta tx_num+1
+    lda #1
+    ldx #MI_COL
+    jsr gotoxy
+    lda #T_M_TITLE
+    jsr txt
+    lda #3
+    ldx #MI_COL
+    jsr gotoxy
+    lda #T_M_NOTE1
+    jsr txt
+    lda #4
+    ldx #MI_COL
+    jsr gotoxy
+    lda #T_M_NOTE2
+    jsr txt
+    lda #5
+    ldx #MI_COL
+    jsr gotoxy
+    lda #T_M_NOTE3
+    jsr txt
     lda #MI_ROW0 + MI_ROWS + 1
     ldx #MI_COL
     jsr gotoxy
     PRINT "FDS: "
-    lda SECBUF+$FE
-    cmp #$FF
-    beq @nofds
-    PRINT "YES"
-    jmp @wait
-@nofds:
-    PRINT "NO"
-@wait:
+    lda #T_V_NO
+    ldx mi_f
+    inx
+    beq :+
+    lda #T_V_YES
+:   jsr txt
     lda #STATUS_ROW
     ldx #1
     jsr gotoxy
-    PRINT "B:BACK"
+    lda #T_K_BACK
+    jsr txt
     jsr show
 @rel:                       ; all buttons released ...
     jsr vwait

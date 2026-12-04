@@ -563,19 +563,12 @@ lfn_prep:
     sta lfn_n
     lda nm+1
     beq @done
-    ldy #0                  ; long name length (max 63)
-@len:
-    lda (nm),y
-    beq @lend
-    iny
-    cpy #64
-    bne @len
+    jsr lfn_unconv          ; -> LFNBUF, lfn_len characters (kanji.s)
+    bcc @lend
     lda #$27
-    sec
     rts
 @lend:
-    sty lfn_len
-    tya                     ; entries = (len + 12) / 13
+    lda lfn_len             ; entries = (len + 12) / 13
     clc
     adc #12
     ldx #0
@@ -665,11 +658,14 @@ build_lfn:
     cpy lfn_len
     beq @term
     bcs @pad
-    lda (nm),y
+    tya                     ; character from LFNBUF (lfn_prep)
+    asl
+    tay
+    lda LFNBUF,y
     sta tmp+2
-    lda #0
+    lda LFNBUF+1,y
     sta tmp+3
-    beq @put
+    jmp @put
 @term:
     lda #0                  ; 0000 right after the name
     sta tmp+2
@@ -940,6 +936,8 @@ dir_create:
 ; Carry clear: found; f_clus, f_size, fname = its 8.3 name, sv_elba/sv_eent
 ; = position of its 8.3 entry. Carry set: A = 0 not found, else error.
 find_long:
+    lda #0
+    sta in_dl               ; lfn_part: every part
     MOV32 it_clus, dw_dir
     jsr dir_open
     bcs @r

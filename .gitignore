@@ -52,3 +52,14 @@ cores/tb/*
 # Python
 __pycache__/
 *.pyc
+
+# ---- personal build and local-only tools (N8 Polyglot)
+menu/src/personal.inc
+menu/personal_build.sh
+menu/tools/mk_fontbin.py
+menu/tools/n8text.py
+menu/tools/mk_jtext.py
+menu/src/jbox.s
+menu/src/jtext.inc
+assets/fonts/
+dist/

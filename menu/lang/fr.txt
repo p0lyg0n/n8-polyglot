@@ -1,0 +1,108 @@
+# N8 Polyglot - French (FRANÇAIS). Format: id<TAB>text. See en.txt.
+lang_name	FRANÇAIS
+# "FAV" = favoris; "AIDE" = help.
+# "?" for help (SELECT) to fit 30 tiles; the screen it opens is titled clearly.
+st_help	A:MENU B:RETOUR ST:FAV SEL:?
+st_empty	(VIDE)  B:RETOUR
+fav_add	AJOUTÉ AUX FAVORIS
+fav_del	RETIRÉ DES FAVORIS
+fav_full	FAVORIS PLEINS/PAS DE FAV.BIN
+pos_items	% ÉLÉMENTS
+pos_read	LU : %
+ld_files	CHARGEMENT DE % FICHIERS
+sorting	TRI EN COURS
+saving	SAUVEGARDE...
+box_title	MENU FICHIER
+box_load	LANCER LE JEU
+# "Définir pour START" shortened: game launched by the START button.
+box_only	JEU POUR START
+box_info	INFOS ROM
+box_fav	FAVORI +/-
+err_pre	ERREUR
+ld_now	CHARGEMENT...
+e_01	LA SD NE RÉPOND PAS
+e_03	DÉLAI SD DÉPASSÉ
+e_10	LECTURE SD REFUSÉE
+e_11	DÉLAI LECTURE SD
+e_20	AUCUNE PARTITION
+e_21	PAS EN FAT32
+e_23	CLUSTER DÉFECTUEUX
+e_24	FICHIER TRONQUÉ
+e_40	PAS UN FICHIER NES
+e_41	TAILLE NON GÉRÉE
+e_42	TRAINER NON GÉRÉ
+# "mapper" kept as in French emulator/retro community usage.
+e_43	MAPPER NON GÉRÉ
+# EDFC/ folder dropped to fit 20 tiles; file name is unique.
+e_44	MAPROUT.BIN ABSENT
+# "core" kept (RetroArch FR uses "cœur"; here the .RBF file).
+e_45	FICHIER CŒUR ABSENT
+# "fragmenté" = Windows FR defrag term.
+e_46	FICH. CŒUR FRAGMENTÉ
+e_47	CHARGEUR TROP GROS
+e_48	SAUVEG. PAS ÉCRITE
+e_4A	SAUVEG. AUTRE CARTE
+e_4B	SAUVEG. MODIFIÉE
+e_4C	DERNIER JEU ABSENT
+# EDFC/ folder dropped to fit 20 tiles.
+e_50	DISKSYS.ROM ABSENT
+e_51	BIOS FDS INCONNU
+e_52	PAS UNE IMAGE FDS
+e_53	FDS: 4 FACES MAX
+h_title	MODE D'EMPLOI
+h_move	DÉPLACER CURSEUR
+h_page	PAGE PRÉC./SUIV.
+h_open	OUVRIR / MENU
+h_back	RETOUR
+h_recent	RÉCENTS/FAVORIS
+h_jump	ALLER À L'INITIALE
+h_sort	CHANGER LE TRI
+h_favhow	FAVORIS : MENU FICHIER (A)
+h_sortnow	ORDRE DE TRI :
+h_lang	LANGUE
+h_maps	MAPPERS GÉRÉS
+f_title	RÉCENTS / FAVORIS
+f_recent	JEUX RÉCENTS
+f_favs	FAVORIS
+f_keys	A:JOUER SEL:RETIRER B:RETOUR
+f_none	(AUCUN)
+i_title	INFOS ROM
+i_format	FORMAT
+i_sides	FACES
+i_game	JEU
+i_region	RÉGION
+i_bios	BIOS
+i_mapper	MAPPER
+i_prg	PRG
+i_chr	CHR
+# "Miroir" is the usual French emulator term for nametable mirroring.
+i_mirror	MIROIR
+# "Pile" = battery (save) in French cartridge vocabulary.
+i_battery	PILE
+i_trainer	TRAINER
+i_support	JOUABLE
+v_yes	OUI
+v_no	NON
+v_yescore	OUI (CŒUR %)
+v_nomap	? (SANS MAPROUT.BIN)
+v_four	4 ÉCRANS
+v_vert	VERTICAL
+v_horiz	HORIZONTAL
+v_fdshdr	FDS (AVEC EN-TÊTE)
+v_fdsnohdr	FDS (SANS EN-TÊTE)
+v_ntscj	NTSC (JAPON)
+v_ram	(RAM)
+v_readerr	ERREUR DE LECTURE
+v_notfds	PAS UNE IMAGE FDS
+v_fdsmax	FDS : 4 FACES MAX
+v_notnes	PAS UN FICHIER NES
+k_back	B:RETOUR
+m_title	MAPPERS GÉRÉS : %
+m_note1	N8 POLYGLOT : FIRMWARE
+m_note2	INDÉPENDANT POUR CLONES D'
+m_note3	EVERDRIVE N8. PAS DE KRIKZZ.
+s_fail	DERNIÈRE SAUVEG. NON ÉCRITE
+s_retry	RÉESSAYER
+s_discard	ABANDONNER SAUVEG.
+v_palfix	NTSC/PAL: CORRECTION
+v_palhint	SANS CORRECTION: B+A

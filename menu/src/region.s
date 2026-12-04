@@ -282,20 +282,20 @@ pal_tab:
 info_region:
     jsr game_region
     lda #13
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "REGION   "
+    ldx #T_I_REGION
+    jsr ri_lbl
     lda console
     cmp #RG_PAL
     bne @plain
     lda gregion
     bne @plain
-    PRINT "NTSC ON PAL NES: FIX"
+    lda #T_V_PALFIX
+    jsr txt
     lda #16
     ldx #INFO_COL
     jsr gotoxy
-    PRINT "LIST: HOLD B+A = NO FIX"
-    rts
+    lda #T_V_PALHINT
+    jmp txt
 @plain:
     lda gregion
     asl

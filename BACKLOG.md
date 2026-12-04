@@ -458,3 +458,17 @@
 - Milestone 1: own menu boots, SD init, FAT32, root listing (hardware OK).
 - Milestone 2: browse + load + core from SD + game start (hardware OK with
   a core without `ret_menu`: hello.nes and Super Mario Bros.).
+- **Reset sometimes restarts the game, sometimes hangs** (Gaplus, Mr. Splash,
+  2026-12-04, test build 5). The menu started games with `$88 = 0` (short M2
+  timeout: a few us without M2 switches the core to menu mode, which the
+  clone cannot come back from). Theory: a reset press sometimes pauses M2
+  that long, sometimes not. Test build 6 starts games with `$88 = 1` (long timeout,
+  Krikzz's "reset to game" ON). Hardware test: the game restarts now. Reset during the OS's own
+  boot still hangs (the CPLD / BIOS state after a console reset, not the menu).
+- **If the glyph cache runs short** (kanji-heavy pages show '?'): pack two
+  glyphs per BG tile, one per bit plane, and pick the visible one with the
+  palette (A: colour 1 white / 2 black / 3 white, B: 1 black / 2 white /
+  3 white). Doubles the cache to ~256, but the plane is chosen per 2-row
+  attribute band, ASCII tiles must become colour 3, and the list then takes
+  two of the four BG palettes (title / START: / help-row colours must share
+  them). Not needed so far (2026-12-04).

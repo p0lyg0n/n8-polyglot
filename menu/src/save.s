@@ -205,12 +205,35 @@ save_name:
 @c: cpy sv_len
     beq @ext
     lda (rec),y
+    bmi @w                  ; 2-byte character (kanji.s)
     cmp #'?'
     bne @s
     lda #'_'
 @s: sta sv_name,y
     iny
     bne @c
+@w: pha                     ; lead (Hangul $DD: 3 bytes, else 2)
+    tya
+    tax
+    pla
+    pha
+    sta sv_name,y
+    iny
+    lda (rec),y
+    sta sv_name,y
+    iny
+    pla
+    cmp #KC_HANGUL
+    bne :+
+    lda (rec),y
+    sta sv_name,y
+    iny
+:   cpy sv_len
+    beq @ext
+    bcc @c
+    txa                     ; no cut character
+    tay
+
 @ext:
     ldx #0
 @x: lda sv_ext,x
@@ -446,10 +469,17 @@ save_boot:
     bcs @retry
     rts
 @retry:
+    lda #TG_S               ; glyphs of this screen (lang.s)
+    jsr tx_group
+    lda #T_SAVING
+    jsr tx_group
     lda #STATUS_ROW
     ldx #1
     jsr gotoxy_off
-    PRINT "SAVING...                     "
+    lda #30
+    sta tx_w
+    lda #T_SAVING
+    jsr txt_w
     jsr show
     jsr save_flush
     bcs @failed
@@ -459,25 +489,38 @@ save_boot:
     lda #STATUS_ROW         ; "SAVING..." is over
     ldx #1
     jsr gotoxy_off
-    PRINT "                              "
+    lda #30
+    sta tx_w
+    lda #0                  ; spaces
+    sta tx_cnt
+    jsr tx_pad
+    jsr tx_out
     lda #LIST_ROW
     ldx #2
     jsr gotoxy
-    PRINT "LAST SAVE NOT WRITTEN TO SD"
+    lda #T_S_FAIL
+    jsr txt
     lda #LIST_ROW+1
     ldx #2
     jsr gotoxy
-    PRINT "ERROR "
+    lda #T_ERR_PRE
+    jsr txt
+    lda #' '
+    sta PPUDATA
     pla
     jsr puthex
     lda #LIST_ROW+3
     ldx #2
     jsr gotoxy
-    PRINT "A:      RETRY"
+    PRINT "A:      "
+    lda #T_S_RETRY
+    jsr txt
     lda #LIST_ROW+4
     ldx #2
     jsr gotoxy
-    PRINT "SELECT: DISCARD THE SAVE"
+    PRINT "SELECT: "
+    lda #T_S_DISCARD
+    jsr txt
     jsr show
 @rel:                       ; all buttons released ...
     jsr vwait

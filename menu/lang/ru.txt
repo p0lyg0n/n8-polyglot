@@ -1,0 +1,108 @@
+# N8 Polyglot - menu texts, Russian.
+lang_name	РУССКИЙ
+# SEL:СПР = "справка" (help); ИЗБР = "избранное" (favorites, standard Windows/browser term)
+st_help	A:МЕНЮ B:НАЗАД ST:ИЗБР SEL:?
+st_empty	(ПУСТО)  B:НАЗАД
+fav_add	ДОБАВЛЕНО В ИЗБРАННОЕ
+fav_del	УДАЛЕНО ИЗ ИЗБРАННОГО
+fav_full	ИЗБРАННОЕ ПОЛНО / НЕТ FAV.BIN
+pos_items	ЭЛЕМЕНТОВ: %
+pos_read	ПРОЧИТАНО %
+ld_files	ЗАГРУЗКА ФАЙЛОВ: %
+sorting	СОРТИРОВКА
+saving	СОХРАНЕНИЕ...
+box_title	МЕНЮ ФАЙЛА
+box_load	ЗАПУСТИТЬ
+# "assign to START": the START button will launch this game
+box_only	ЗАДАТЬ START
+box_info	ИНФО О ROM
+box_fav	ИЗБРАННОЕ +/-
+err_pre	ОШИБКА
+ld_now	ЗАГРУЗКА...
+e_01	SD-КАРТА НЕ ОТВЕЧАЕТ
+e_03	ТАЙМАУТ SD-КАРТЫ
+e_10	ОТКАЗ ЧТЕНИЯ SD
+e_11	ТАЙМАУТ ЧТЕНИЯ SD
+e_20	НЕТ ТАБЛИЦЫ РАЗДЕЛОВ
+e_21	НЕ FAT32
+e_23	ПЛОХОЙ КЛАСТЕР
+e_24	ФАЙЛ ОБРЕЗАН
+e_40	НЕ ФАЙЛ NES
+# ПОДДЕРЖ. = поддерживается (standard abbreviation)
+e_41	РАЗМЕР НЕ ПОДДЕРЖ.
+# "трейнер" / "маппер": established transliterations in the Russian NES/Dendy emulation community
+e_42	ТРЕЙНЕР НЕ ПОДДЕРЖ.
+e_43	МАППЕР НЕ ПОДДЕРЖ.
+e_44	НЕТ EDFC/MAPROUT.BIN
+# "ядро" = core (RetroArch/MiSTer Russian usage)
+e_45	НЕТ ФАЙЛА ЯДРА
+# "фрагментирован" = Windows defragmenter term
+e_46	ЯДРО ФРАГМЕНТИРОВАНО
+e_47	ЗАГРУЗЧИК ВЕЛИК
+# "сейв" = common gamer slang for a save file; full "сохранение" does not fit
+e_48	СОХР. НЕ ЗАПИСАНО
+e_4A	СОХР. С ДРУГОЙ КАРТЫ
+e_4B	ФАЙЛ СОХР. ИЗМЕНЁН
+e_4C	НЕТ ПОСЛЕДНЕЙ ИГРЫ
+e_50	НЕТ EDFC/DISKSYS.ROM
+e_51	НЕИЗВЕСТНЫЙ FDS BIOS
+e_52	НЕ ОБРАЗ FDS
+e_53	FDS: МАКС. 4 СТОРОНЫ
+h_title	КАК ПОЛЬЗОВАТЬСЯ
+h_move	ДВИГАТЬ КУРСОР
+h_page	ПРЕД./СЛЕД. СТР.
+h_open	ОТКРЫТЬ/МЕНЮ ФАЙЛА
+h_back	НАЗАД
+h_recent	НЕДАВНИЕ/ИЗБРАННОЕ
+h_jump	ПЕРЕХОД ПО БУКВЕ
+h_sort	ПОРЯДОК СОРТИРОВКИ
+h_favhow	ИЗБРАННОЕ: МЕНЮ ФАЙЛА (A)
+h_sortnow	СОРТИРОВКА:
+h_lang	ЯЗЫК
+h_maps	ПОДДЕРЖ. МАППЕРЫ
+f_title	НЕДАВНИЕ / ИЗБРАННОЕ
+f_recent	НЕДАВНИЕ ИГРЫ
+f_favs	ИЗБРАННОЕ
+f_keys	A:ПУСК SEL:УДАЛИТЬ B:НАЗАД
+f_none	(НЕТ)
+i_title	ИНФО О ROM
+i_format	ФОРМАТ
+i_sides	СТОРОНЫ
+i_game	ИГРА
+i_region	РЕГИОН
+i_bios	BIOS
+i_mapper	МАППЕР
+i_prg	PRG
+i_chr	CHR
+# ЗЕРКАЛ. = зеркалирование (nametable mirroring, Russian NES dev term)
+i_mirror	ЗЕРКАЛ.
+i_battery	БАТАРЕЯ
+i_trainer	ТРЕЙНЕР
+# "запуск" (launch): answers "can it be started" with ДА/НЕТ
+i_support	ЗАПУСК
+v_yes	ДА
+v_no	НЕТ
+v_yescore	ДА (ЯДРО %)
+v_nomap	? (НЕТ MAPROUT.BIN)
+v_four	4 ЭКРАНА
+v_vert	ВЕРТИКАЛЬНОЕ
+v_horiz	ГОРИЗОНТАЛЬНОЕ
+v_fdshdr	FDS (С ЗАГОЛОВКОМ)
+v_fdsnohdr	FDS (БЕЗ ЗАГОЛОВКА)
+v_ntscj	NTSC (ЯПОНИЯ)
+# ОЗУ = RAM (standard Russian term)
+v_ram	(ОЗУ)
+v_readerr	ОШИБКА ЧТЕНИЯ
+v_notfds	НЕ ОБРАЗ FDS
+v_fdsmax	FDS: МАКС. 4 СТОРОНЫ
+v_notnes	НЕ ФАЙЛ NES
+k_back	B:НАЗАД
+m_title	ПОДДЕРЖИВАЕМЫХ МАППЕРОВ: %
+m_note1	N8 POLYGLOT - НЕЗАВИСИМАЯ
+m_note2	ПРОШИВКА ДЛЯ КЛОНОВ
+m_note3	EVERDRIVE N8, НЕ ОТ KRIKZZ.
+s_fail	СОХРАНЕНИЕ НЕ ЗАПИСАНО НА SD
+s_retry	ПОВТОРИТЬ
+s_discard	УДАЛИТЬ СОХРАНЕНИЕ
+v_palfix	NTSC НА PAL: КОРР.
+v_palhint	БЕЗ КОРР.: B+A ПРИ ЗАПУСКЕ

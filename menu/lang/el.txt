@@ -1,0 +1,106 @@
+# N8 Polyglot - menu texts, Greek.
+lang_name	ΕΛΛΗΝΙΚΑ
+# ΑΓΠ = ΑΓΑΠΗΜΕΝΑ (favorites, Windows/PlayStation Greek term), ΒΟΗΘ = ΒΟΗΘΕΙΑ (help); cut to fit 30 tiles
+st_help	A:ΜΕΝΟΥ B:ΠΙΣΩ ST:ΑΓΑΠ SEL:?
+st_empty	(ΚΕΝΟ)  B:ΠΙΣΩ
+fav_add	ΠΡΟΣΤΕΘΗΚΕ ΣΤΑ ΑΓΑΠΗΜΕΝΑ
+fav_del	ΑΦΑΙΡΕΘΗΚΕ ΑΠΟ ΤΑ ΑΓΑΠΗΜΕΝΑ
+fav_full	ΑΓΑΠΗΜΕΝΑ ΠΛΗΡΗ/ΛΕΙΠΕΙ FAV.BIN
+pos_items	% ΣΤΟΙΧΕΙΑ
+pos_read	ΑΝΑΓΝΩΣΗ %
+ld_files	ΦΟΡΤΩΣΗ % ΑΡΧΕΙΩΝ
+sorting	ΤΑΞΙΝΟΜΗΣΗ
+saving	ΑΠΟΘΗΚΕΥΣΗ...
+box_title	ΜΕΝΟΥ ΑΡΧΕΙΟΥ
+box_load	ΕΚΚΙΝΗΣΗ
+box_only	ΟΡΙΣΜΟΣ START
+box_info	ΠΛΗΡΟΦ. ROM
+box_fav	ΑΓΑΠΗΜΕΝΑ +/-
+err_pre	ΣΦΑΛΜΑ
+ld_now	ΦΟΡΤΩΣΗ...
+e_01	Η SD ΔΕΝ ΑΠΑΝΤΑ
+e_03	ΛΗΞΗ ΧΡΟΝΟΥ SD
+e_10	ΑΡΝΗΣΗ ΑΝΑΓΝΩΣΗΣ SD
+e_11	ΛΗΞΗ ΧΡΟΝ. ΑΝΑΓΝ. SD
+e_20	ΧΩΡΙΣ ΠΙΝΑΚΑ ΔΙΑΜΕΡ.
+e_21	ΟΧΙ FAT32
+# ΣΥΜΠΛΕΓΜΑ = cluster (Greek Windows chkdsk term)
+e_23	ΚΑΚΟ ΣΥΜΠΛΕΓΜΑ
+e_24	ΑΡΧΕΙΟ ΚΟΜΜΕΝΟ
+e_40	ΟΧΙ ΑΡΧΕΙΟ NES
+# ΥΠΟΣΤΗΡ. = ΥΠΟΣΤΗΡΙΖΕΤΑΙ; TRAINER/MAPPER kept in Latin as in Greek emulation forums
+e_41	ΜΕΓΕΘΟΣ ΜΗ ΥΠΟΣΤΗΡ.
+e_42	TRAINER ΜΗ ΥΠΟΣΤΗΡ.
+e_43	MAPPER ΜΗ ΥΠΟΣΤΗΡ.
+e_44	ΟΧΙ EDFC/MAPROUT.BIN
+# ΠΥΡΗΝΑΣ = core (RetroArch Greek localisation)
+e_45	ΛΕΙΠΕΙ Ο ΠΥΡΗΝΑΣ
+# ΚΑΤΑΚΕΡΜΑΤ. = κατακερματισμένος (fragmented, Greek Windows defrag term)
+e_46	ΠΥΡΗΝΑΣ ΚΑΤΑΚΕΡΜΑΤ.
+e_47	ΜΕΓΑΛΟΣ ΦΟΡΤΩΤΗΣ
+# ΑΠΟΘΗΚ. = ΑΠΟΘΗΚΕΥΣΗ (save)
+e_48	ΑΠΟΘΗΚ. ΜΗ ΓΡΑΜΜΕΝΗ
+e_4A	ΑΠΟΘΗΚ. ΑΛΛΗΣ ΚΑΡΤΑΣ
+e_4B	ΑΛΛΑΞΕ ΑΡΧ. ΑΠΟΘΗΚ.
+e_4C	ΛΕΙΠΕΙ ΤΕΛ. ΠΑΙΧΝΙΔΙ
+e_50	ΟΧΙ EDFC/DISKSYS.ROM
+e_51	ΑΓΝΩΣΤΟ FDS BIOS
+e_52	ΟΧΙ ΕΙΚΟΝΑ FDS
+e_53	FDS: ΕΩΣ 4 ΠΛΕΥΡΕΣ
+h_title	ΟΔΗΓΙΕΣ ΧΡΗΣΗΣ
+h_move	ΜΕΤΑΚΙΝΗΣΗ ΔΡΟΜΕΑ
+h_page	ΠΡΟΗΓ./ΕΠΟΜ. ΣΕΛ.
+h_open	ΑΝΟΙΓΜΑ/ΜΕΝΟΥ ΑΡΧ.
+h_back	ΠΙΣΩ
+h_recent	ΠΡΟΣΦΑΤΑ/ΑΓΑΠΗΜΕΝΑ
+h_jump	ΑΛΜΑ ΣΤΟ ΓΡΑΜΜΑ
+h_sort	ΑΛΛΑΓΗ ΤΑΞΙΝΟΜΗΣΗΣ
+h_favhow	ΑΓΑΠΗΜΕΝΑ: ΜΕΝΟΥ ΑΡΧΕΙΟΥ (A)
+h_sortnow	ΤΑΞΙΝΟΜΗΣΗ:
+h_lang	ΓΛΩΣΣΑ
+h_maps	ΥΠΟΣΤΗΡ. MAPPERS
+f_title	ΠΡΟΣΦΑΤΑ / ΑΓΑΠΗΜΕΝΑ
+f_recent	ΠΡΟΣΦΑΤΑ ΠΑΙΧΝΙΔΙΑ
+f_favs	ΑΓΑΠΗΜΕΝΑ
+f_keys	A:ΕΝΑΡΞΗ SEL:ΑΦΑΙΡΕΣΗ B:ΠΙΣΩ
+f_none	(ΚΑΝΕΝΑ)
+i_title	ΠΛΗΡΟΦΟΡΙΕΣ ROM
+i_format	ΜΟΡΦΗ
+i_sides	ΠΛΕΥΡΕΣ
+i_game	ΠΑΙΧΝΙΔΙ
+i_region	ΠΕΡΙΟΧΗ
+i_bios	BIOS
+i_mapper	MAPPER
+i_prg	PRG
+i_chr	CHR
+# ΚΑΘΡΕΠΤ. = ΚΑΘΡΕΠΤΙΣΜΟΣ (mirroring)
+i_mirror	ΚΑΘΡΕΠΤ.
+i_battery	ΜΠΑΤΑΡΙΑ
+i_trainer	TRAINER
+# "is it played" = playable
+i_support	ΠΑΙΖΕΤΑΙ
+v_yes	ΝΑΙ
+v_no	ΟΧΙ
+v_yescore	ΝΑΙ (ΠΥΡΗΝΑΣ %)
+v_nomap	? (ΟΧΙ MAPROUT.BIN)
+v_four	ΤΕΣΣΕΡΙΣ ΟΘΟΝΕΣ
+v_vert	ΚΑΘΕΤΟ
+v_horiz	ΟΡΙΖΟΝΤΙΟ
+v_fdshdr	FDS (ΜΕ ΚΕΦΑΛΙΔΑ)
+v_fdsnohdr	FDS (ΧΩΡΙΣ ΚΕΦΑΛΙΔΑ)
+v_ntscj	NTSC (ΙΑΠΩΝΙΑ)
+v_ram	(RAM)
+v_readerr	ΣΦΑΛΜΑ ΑΝΑΓΝΩΣΗΣ
+v_notfds	ΔΕΝ ΕΙΝΑΙ ΕΙΚΟΝΑ FDS
+v_fdsmax	FDS: ΕΩΣ 4 ΠΛΕΥΡΕΣ
+v_notnes	ΔΕΝ ΕΙΝΑΙ ΑΡΧΕΙΟ NES
+k_back	B:ΠΙΣΩ
+m_title	ΥΠΟΣΤΗΡΙΖΟΜΕΝΟΙ MAPPERS: %
+m_note1	N8 POLYGLOT: ΑΝΕΞΑΡΤΗΤΟ
+m_note2	FIRMWARE ΓΙΑ ΚΛΩΝΟΥΣ ΤΟΥ
+m_note3	EVERDRIVE N8, ΟΧΙ ΤΗΣ KRIKZZ.
+s_fail	ΔΕΝ ΓΡΑΦΤΗΚΕ Η ΑΠΟΘ. ΣΤΗ SD
+s_retry	ΕΠΑΝΑΛΗΨΗ
+s_discard	ΑΠΟΡΡΙΨΗ ΑΠΟΘΗΚΕΥΣΗΣ
+v_palfix	NTSC ΣΕ PAL: ΔΙΟΡΘ.
+v_palhint	ΧΩΡΙΣ ΔΙΟΡΘ.: B+A ΣΤΗΝ ΕΚΚ.

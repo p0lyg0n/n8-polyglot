@@ -1,0 +1,106 @@
+# N8 Polyglot - Japanese
+lang_name	日本語
+st_help	A:メニュー B:戻る ST:お気に入り SEL:ヘルプ
+st_empty	(空)  B:戻る
+fav_add	お気に入りに追加しました
+fav_del	お気に入りから外しました
+fav_full	お気に入りが満杯/FAV.BINなし
+pos_items	%件
+pos_read	%件 読込中
+ld_files	%個のファイルを読み込み中
+sorting	並べ替え中
+# "セーブ" is the Famicom-era term for battery saves
+saving	セーブ中...
+box_title	ファイルメニュー
+box_load	ゲームを始める
+# registers the game for the START button without starting it
+box_only	STARTボタンに登録
+box_info	ROM情報
+box_fav	お気に入り+/-
+err_pre	エラー
+ld_now	読み込み中...
+e_01	SDカードが応答しない
+e_03	SDカード タイムアウト
+e_10	SD読み込み拒否
+e_11	SD読み込みタイムアウト
+e_20	パーティション表がない
+e_21	FAT32ではない
+e_23	クラスタ異常
+e_24	ファイルが途中で切れている
+e_40	NESファイルではない
+e_41	未対応のサイズ
+e_42	トレーナー未対応
+# マッパー: established Japanese NES-dev/emulator term
+e_43	マッパー未対応
+e_44	EDFC/MAPROUT.BINなし
+e_45	コアファイルがない
+# 断片化: Windows Japanese term for file fragmentation
+e_46	コアファイルが断片化
+e_47	ローダーが大きすぎる
+e_48	セーブ未書き込み
+e_4A	別カードのセーブ
+e_4B	セーブファイル変更あり
+e_4C	前回のゲームがない
+e_50	EDFC/DISKSYS.ROMなし
+e_51	不明なFDS BIOS
+e_52	FDSイメージではない
+# 面 = disk side, as in Disk System manuals (A面/B面)
+e_53	FDS:最大4面
+h_title	使いかた
+h_move	カーソル移動
+h_page	前/次のページ
+h_open	開く/ファイルメニュー
+h_back	戻る
+# 履歴 = history, common console term for recently played
+h_recent	履歴/お気に入り
+h_jump	頭文字でジャンプ
+h_sort	並び順を変える
+h_favhow	お気に入り登録:ファイルメニュー(A)
+h_sortnow	並び順:
+h_lang	言語
+h_maps	対応マッパー一覧
+f_title	履歴/お気に入り
+f_recent	最近遊んだゲーム
+f_favs	お気に入り
+f_keys	A:スタート SEL:削除 B:戻る
+f_none	(なし)
+i_title	ROM情報
+i_format	形式
+i_sides	面数
+i_game	ゲーム
+i_region	地域
+i_bios	BIOS
+i_mapper	マッパー
+i_prg	PRG
+i_chr	CHR
+# ミラーリング: term used in Japanese NES-dev docs
+i_mirror	ミラーリング
+i_battery	バッテリー
+i_trainer	トレーナー
+# 対応 + あり/なし reads naturally for all yes/no rows
+i_support	対応
+v_yes	あり
+v_no	なし
+v_yescore	あり(コア%)
+v_nomap	?(MAPROUT.BINなし)
+v_four	4画面
+v_vert	垂直
+v_horiz	水平
+v_fdshdr	FDSディスク(ヘッダあり)
+v_fdsnohdr	FDSディスク(ヘッダなし)
+v_ntscj	NTSC(日本)
+v_ram	(RAM)
+v_readerr	読み込みエラー
+v_notfds	FDSイメージではない
+v_fdsmax	FDS:最大4面
+v_notnes	NESファイルではない
+k_back	B:戻る
+m_title	対応マッパー数:%
+m_note1	N8 POLYGLOTはEVERDRIVE N8
+m_note2	互換機用の非公式ファームウェア
+m_note3	です。KRIKZZ製ではありません。
+s_fail	前回のセーブをSDに書き込めませんでした
+s_retry	もう一度
+s_discard	セーブを破棄する
+v_palfix	NTSC→PAL補正あり
+v_palhint	補正なし: B+Aで起動

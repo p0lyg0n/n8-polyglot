@@ -11,10 +11,14 @@ rom_info:
     lda #0
     sta PPUMASK
     jsr clear_screen
+    jsr kc_reset            ; (menu_gfx after it loads the list again)
+    lda #TG_I
+    jsr tx_group
     lda #1
     ldx #INFO_COL
     jsr gotoxy
-    PRINT "ROM INFO"
+    lda #T_I_TITLE
+    jsr txt
 
     jsr read_header         ; also sets rec for `sel`
     bcs :+
@@ -33,15 +37,18 @@ rom_info:
     bcc @fds
     cmp #$52
     bne @fds_max
-    PRINT "NOT AN FDS IMAGE"
+    lda #T_V_NOTFDS
+    jsr txt
     jmp @wait
 @fds_max:
     cmp #$53
     bne @notines
-    PRINT "FDS: MAX 4 SIDES"
+    lda #T_V_FDSMAX
+    jsr txt
     jmp @wait
 @notines:
-    PRINT "NOT AN INES FILE"
+    lda #T_V_NOTNES
+    jsr txt
     jmp @wait
 
     ; --- FDS: block 1 is in the sector buffer (read_header read sector 0);
@@ -56,25 +63,23 @@ rom_info:
     sta fp_t+2
     lda SECBUF+$14,x
     sta fp_t+3
-    PRINT "FORMAT   FDS DISK ("   ; row 6, positioned above
-    lda fds_off
-    beq @nohdr
-    PRINT "HEADER)"
-    jmp @sides
-@nohdr:
-    PRINT "NO HEADER)"
-@sides:
+    lda #6
+    ldx #T_I_FORMAT
+    jsr ri_lbl
+    lda #T_V_FDSHDR
+    ldx fds_off
+    bne :+
+    lda #T_V_FDSNOHDR
+:   jsr txt
     lda #7
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "SIDES    "
+    ldx #T_I_SIDES
+    jsr ri_lbl
     lda fds_sides           ; 1-4
     ora #'0'
     sta PPUDATA
     lda #8
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "GAME     "
+    ldx #T_I_GAME
+    jsr ri_lbl
     ldx #0
 @code:
     lda fp_t,x              ; 3-letter game code, '?' if not printable
@@ -99,13 +104,14 @@ rom_info:
     jsr putdec3
 @region:
     lda #9
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "REGION   NTSC (JAPAN)"
+    ldx #T_I_REGION
+    jsr ri_lbl
+    lda #T_V_NTSCJ
+    jsr txt
     lda #10
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "BIOS     DISKSYS.ROM "
+    ldx #T_I_BIOS
+    jsr ri_lbl
+    PRINT "DISKSYS.ROM "
     jsr find_edfc
     bcs @nobios
     ldx #10
@@ -124,16 +130,21 @@ rom_info:
     lda f_size+1
     cmp #$20
     bne @nobios
-    PRINT "YES"
+    lda #T_V_YES
+    jsr txt
     jmp @fdscore
 @nobios:
-    PRINT "NO"
+    lda #T_V_NO
+    jsr txt
 @fdscore:
     lda #$FE                ; MAPROUT.BIN entry $FE = FDS
     sta mapper
     jmp @core
 @ioerr:
-    PRINT "READ ERROR "
+    lda #T_V_READERR
+    jsr txt
+    lda #' '
+    sta PPUDATA
     lda tmp+3
     jsr puthex
     jmp @wait
@@ -143,9 +154,8 @@ rom_info:
 
     ; mapper number and name
     lda #6
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "MAPPER   "
+    ldx #T_I_MAPPER
+    jsr ri_lbl
     lda mapper
     ldx #0
     jsr putdec
@@ -156,9 +166,8 @@ rom_info:
 
     ; PRG size: units * 16 KB
     lda #7
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "PRG     "
+    ldx #T_I_PRG
+    jsr ri_lbl
     lda hdr+4
     ldx #0
     stx tmp+1
@@ -174,9 +183,8 @@ rom_info:
 
     ; CHR size: units * 8 KB, 0 = CHR RAM
     lda #8
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "CHR     "
+    ldx #T_I_CHR
+    jsr ri_lbl
     lda hdr+5
     ldx #0
     stx tmp+1
@@ -191,48 +199,46 @@ rom_info:
     PRINT " KB"
     lda hdr+5
     bne @mirror
-    PRINT " (RAM)"
+    lda #' '
+    sta PPUDATA
+    lda #T_V_RAM
+    jsr txt
 
 @mirror:
     lda #9
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "MIRROR   "
+    ldx #T_I_MIRROR
+    jsr ri_lbl
     lda hdr+6
     and #$08
-    beq @hv
-    PRINT "FOUR-SCREEN"
-    jmp @battery
-@hv:
-    lda hdr+6
-    and #$01
-    beq @horiz
-    PRINT "VERTICAL"
-    jmp @battery
-@horiz:
-    PRINT "HORIZONTAL"
+    beq :+
+    lda #T_V_FOUR
+    bne @mtx
+:   lda hdr+6
+    lsr
+    lda #T_V_VERT
+    bcs @mtx
+    lda #T_V_HORIZ
+@mtx:
+    jsr txt
 
 @battery:
     lda #10
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "BATTERY  "
+    ldx #T_I_BATTERY
+    jsr ri_lbl
     lda hdr+6
     and #$02
     jsr yes_no
 
     lda #11
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "TRAINER  "
+    ldx #T_I_TRAINER
+    jsr ri_lbl
     lda hdr+6
     and #$04
     jsr yes_no
 
     lda #12
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "FORMAT   "
+    ldx #T_I_FORMAT
+    jsr ri_lbl
     lda hdr+7
     and #$0C
     cmp #$08
@@ -245,32 +251,31 @@ rom_info:
 @support:
     jsr info_region         ; region line (region.s)
 @core:
+    jsr lookup_core         ; (SECBUF: MAPROUT.BIN; texts after it)
+    php
     lda #14
-    ldx #INFO_COL
-    jsr gotoxy
-    PRINT "SUPPORTED: "
-    jsr lookup_core
-    bcc @mr
-    PRINT "? (NO MAPROUT.BIN)"
-    jmp @wait
-@mr:
-    lda core_num
-    cmp #$FF
-    beq @no
-    PRINT "YES ("
-    lda core_num
-    ldx #0
-    jsr putdec3
-    PRINT ".RBF)"
-    jmp @wait
-@no:
-    PRINT "NO"
+    ldx #T_I_SUPPORT
+    jsr ri_lbl
+    plp
+    lda #T_V_NOMAP
+    bcs @sv
+    lda #T_V_NO
+    ldx core_num
+    cpx #$FF
+    beq @sv
+    stx tx_num
+    lda #0
+    sta tx_num+1
+    lda #T_V_YESCORE
+@sv:
+    jsr txt
 
 @wait:
     lda #STATUS_ROW
     ldx #1
     jsr gotoxy
-    PRINT "B:BACK"
+    lda #T_K_BACK
+    jsr txt
     jsr show
 @rel:                       ; wait until all buttons are released ...
     jsr vwait
@@ -288,27 +293,23 @@ rom_info:
 
 ; file name of `rec`, wrapped over rows 3 and 4 (28 + 23 characters)
 info_name:
+    lda rec
+    sta kc_p
+    lda rec+1
+    sta kc_p+1
+    lda tmp+3               ; (error code of the caller)
+    pha
+    jsr kc_want             ; its kanji into the cache (kanji.s)
+    jsr kc_load
+    pla
+    sta tmp+3
+    lda #NAME_MAX
+    sta kc_n
+    lda #28
+    sta kc_w
     lda #3
     ldx #INFO_COL
-    jsr gotoxy
-    ldy #0
-@a: lda (rec),y
-    beq @done
-    sta PPUDATA
-    iny
-    cpy #28
-    bne @a
-    lda #4
-    ldx #INFO_COL
-    jsr gotoxy_keep_y
-@b: lda (rec),y
-    beq @done
-    sta PPUDATA
-    iny
-    cpy #NAME_MAX
-    bne @b
-@done:
-    rts
+    jmp kc_name2
 
 ; gotoxy without touching Y (gotoxy itself does not use Y either; kept as a
 ; named entry so the dependency is explicit)
@@ -316,12 +317,22 @@ gotoxy_keep_y = gotoxy
 
 ; Z flag clear -> "YES", set -> "NO"
 yes_no:
-    beq @no
-    PRINT "YES"
-    rts
-@no:
-    PRINT "NO"
-    rts
+    php
+    lda #T_V_YES
+    plp
+    bne :+
+    lda #T_V_NO
+:   jmp txt
+
+; label X at row A (column INFO_COL, 9 wide: values start at column 11)
+ri_lbl:
+    stx tx_id
+    ldx #INFO_COL
+    jsr gotoxy
+    lda #9
+    sta tx_w
+    lda tx_id
+    jmp txt_w
 
 ; print the name of `mapper` if it is in the table
 mapper_name:
@@ -374,6 +385,8 @@ putdec:
     bne @show
     cpy #4                  ; always print the last digit
     beq @show
+    bit pd_ns               ; (dirsort.s: no leading spaces)
+    bmi @next
     lda #' '
     sta PPUDATA
     jmp @next

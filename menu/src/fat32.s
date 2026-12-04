@@ -362,13 +362,20 @@ dir_next:
     rts
 
 ; ------------------------------------------------------------ listing
-; dir_load: reads directory cur_dir (0 = root) into LIST, folders first.
-; Skips deleted, hidden, volume and "."/".." entries. dcount = entries.
+; dir_load: every entry of directory cur_dir (0 = root) into PRG RAM
+; (dirsort.s: records and sort keys), d_total entries, nfold folders.
+; Skips deleted, hidden, volume and "."/".." entries. The list shown is a
+; window of MAX_ENTRIES of them, copied to LIST (load_window).
+WIN_PAGE = 9                ; free while the menu runs (BIOS boot data only)
 dir_load:
+    lda #1
+    sta in_dl
     lda #0
+    sta d_total
+    sta d_total+1
     sta dcount
-    sta pass
-@pass:
+    sta nfold
+    sta nfold+1
     MOV32 it_clus, cur_dir
     jsr dir_open
     bcc @start
@@ -380,14 +387,10 @@ dir_load:
     jsr dir_next
     bcc @entry
     cmp #0
-    beq @pass_done
+    beq @done
     sec
     rts
-@pass_done:
-    inc pass
-    lda pass
-    cmp #2
-    bne @pass
+@done:
     clc
     rts
 @entry:
@@ -408,12 +411,16 @@ dir_load:
     lda (ptr),y
     cmp #'.'
     beq @reset
+    lda lfn_ok              ; long name starting with '.': macOS "._x" /
+    beq @nodot              ; ".DS_Store" (short names start with '_' or
+    lda namebuf             ; are hidden only by their long name)
+    cmp #'.'
+    beq @reset
+@nodot:
     ldy #11
     lda (ptr),y
     and #$10
     beq @isfile
-    lda pass                ; folder: only in pass 0
-    bne @reset
     lda cur_dir             ; the root's /EDFC (firmware) is not listed;
     ora cur_dir+1           ; the loader finds it by name (find_edfc)
     ora cur_dir+2
@@ -428,14 +435,28 @@ dir_load:
     bpl @edfc
     bmi @reset
 @isfile:
-    lda pass                ; file: only in pass 1
-    beq @reset
 @take:
-    lda dcount
-    cmp #MAX_ENTRIES
+    lda d_total+1           ; MAXN entries kept, the rest left out
+    cmp #>MAXN
     bcs @reset
-    jsr store_entry
-    inc dcount
+    lda d_total             ; its PRG RAM slot (dirsort.s)
+    sta s_e
+    lda d_total+1
+    sta s_e+1
+    jsr rec_loc
+    lda kc_q
+    sta rec
+    lda kc_q+1
+    sta rec+1
+    jsr store_rec
+    jsr ds_key              ; + its sort key
+    inc d_total
+    bne :+
+    inc d_total+1
+:   lda d_total             ; every 32: progress
+    and #$1F
+    bne @reset
+    jsr ds_progress
 @reset:
     lda #0
     sta lfn_ok
@@ -456,67 +477,118 @@ lfn_part:
     sta lfn_seq
     and #$40                ; last (= first stored) part starts a new name
     beq @cont
-    jsr clear_namebuf
+    lda #0
+    sta namebuf
     lda #1
     sta lfn_ok
+    lda lfn_seq             ; UTF-16 bytes the name fills in LFNBUF
+    and #$1F
+    cmp #5
+    bcc :+
+    lda #4                  ; parts 5+ start beyond NAME_MAX
+:   tax
+    lda lfn_x26,x
+    sta lfn_end
 @cont:
     lda lfn_ok
-    beq @done
+    beq @no
     lda lfn_seq
     and #$1F
-    beq @done
-    sec
-    sbc #1
-    cmp #4                  ; parts 5+ start beyond NAME_MAX
-    bcs @done
-    sta tmp
-    asl
-    asl
-    sta tmp+1               ; 4s
-    asl                     ; 8s
-    clc
-    adc tmp+1               ; 12s
-    clc
-    adc tmp                 ; 13s
-    sta lfn_pos
-    ldx #0
-@k: lda lfn_pos
-    cmp #NAME_MAX
-    bcs @done
-    ldy lfn_off,x
-    lda (ptr),y             ; low byte of the UTF-16 char
-    sta tmp
+    beq @no
+    cmp #5
+    bcc :+
+@no:
+    rts
+:   tax                     ; X = (part - 1) * 26
+    lda lfn_x26-1,x
+    tax
+    ldy #1
+    lda (ptr),y
+    sta LFNBUF+0,x
     iny
-    lda (ptr),y             ; high byte
-    sta tmp+1
-    ora tmp
-    beq @store0             ; 0000 = end of name
-    lda tmp
-    and tmp+1
-    cmp #$FF
-    beq @skip               ; FFFF = padding
-    lda tmp+1
-    bne @q                  ; not ASCII
-    lda tmp
-    cmp #32
-    bcc @q
-    cmp #127
-    bcs @q
-    bcc @store
-@q: lda #'?'
-    bne @store
-@store0:
-    lda #0
-@store:
-    ldy lfn_pos
-    sta namebuf,y
-@skip:
-    inc lfn_pos
-    inx
-    cpx #13
-    bne @k
+    lda (ptr),y
+    sta LFNBUF+1,x
+    ldy #3
+    lda (ptr),y
+    sta LFNBUF+2,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+3,x
+    ldy #5
+    lda (ptr),y
+    sta LFNBUF+4,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+5,x
+    ldy #7
+    lda (ptr),y
+    sta LFNBUF+6,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+7,x
+    ldy #9
+    lda (ptr),y
+    sta LFNBUF+8,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+9,x
+    ldy #14
+    lda (ptr),y
+    sta LFNBUF+10,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+11,x
+    ldy #16
+    lda (ptr),y
+    sta LFNBUF+12,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+13,x
+    ldy #18
+    lda (ptr),y
+    sta LFNBUF+14,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+15,x
+    ldy #20
+    lda (ptr),y
+    sta LFNBUF+16,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+17,x
+    ldy #22
+    lda (ptr),y
+    sta LFNBUF+18,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+19,x
+    ldy #24
+    lda (ptr),y
+    sta LFNBUF+20,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+21,x
+    ldy #28
+    lda (ptr),y
+    sta LFNBUF+22,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+23,x
+    ldy #30
+    lda (ptr),y
+    sta LFNBUF+24,x
+    iny
+    lda (ptr),y
+    sta LFNBUF+25,x
+    lda lfn_seq             ; UTF-16 -> namebuf (kanji.s) once the first
+    and #$1F                ; part (stored last) is in
+    cmp #1
+    bne @done
+    jmp lfn_conv
 @done:
     rts
+lfn_x26:
+    .byte 0, 26, 52, 78, 104
 lfn_off:
     .byte 1,3,5,7,9,14,16,18,20,22,24,28,30
 
@@ -534,6 +606,7 @@ store_entry:
     ror
     ror
     sta rec                 ; (dcount & 3) * 64
+store_rec:                  ; record at (rec)
     lda lfn_ok
     beq @short
     lda namebuf
@@ -542,9 +615,11 @@ store_entry:
 @lc:
     lda namebuf,y
     sta (rec),y
+    beq @lend
     iny
     cpy #NAME_MAX+1
     bne @lc
+@lend:
     lda #0
     ldy #NAME_MAX
     sta (rec),y

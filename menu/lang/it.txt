@@ -1,0 +1,112 @@
+# Italian. Generated from en.txt.
+lang_name	ITALIANO
+# ST:FAV not ST:PREF (and SEL:? not SEL:AIUTO) to fit 30 chars; FAV is understood.
+st_help	A:MENU B:INDIETRO ST:FAV SEL:?
+st_empty	(VUOTA)  B:INDIETRO
+fav_add	AGGIUNTO AI PREFERITI
+fav_del	RIMOSSO DAI PREFERITI
+fav_full	PREFERITI PIENI / NO FAV.BIN
+pos_items	% ELEMENTI
+# LETTI = (entries) read.
+pos_read	LETTI %
+# FILE is invariable in Italian.
+ld_files	CARICAMENTO DI % FILE
+sorting	ORDINAMENTO
+saving	SALVATAGGIO...
+box_title	MENU FILE
+box_load	AVVIA GIOCO
+box_only	IMPOSTA START
+box_info	INFO ROM
+box_fav	PREFERITO +/-
+err_pre	ERRORE
+ld_now	CARICAMENTO...
+e_01	LA SD NON RISPONDE
+e_03	SD: TEMPO SCADUTO
+e_10	LETTURA SD RIFIUTATA
+e_11	SD: LETTURA SCADUTA
+# PARTIZ. = partizioni.
+e_20	NO TABELLA PARTIZ.
+e_21	NON È FAT32
+e_23	CLUSTER DANNEGGIATO
+e_24	FILE INCOMPLETO
+e_40	NON È UN FILE NES
+# SUPPORT. = supportato; DIMENS. = dimensione.
+e_41	DIMENS. NON SUPPORT.
+e_42	TRAINER NON GESTITO
+# MAPPER kept in English (Italian emulator convention).
+e_43	MAPPER INCOMPATIBILE
+e_44	NO EDFC/MAPROUT.BIN
+# CORE kept as in RetroArch IT.
+e_45	MANCA FILE CORE
+# FRAMMENTATO: Windows IT term.
+e_46	CORE FRAMMENTATO
+e_47	LOADER TROPPO GRANDE
+e_48	NON ANCORA SALVATO
+# SALVAT. = salvataggio.
+e_4A	SALVAT. DI ALTRA SD
+e_4B	SALVATAGGIO CAMBIATO
+e_4C	ULTIMO GIOCO ASSENTE
+e_50	NO EDFC/DISKSYS.ROM
+e_51	BIOS FDS SCONOSCIUTO
+e_52	NON È IMMAGINE FDS
+e_53	FDS: MAX 4 LATI
+# ISTRUZIONI: usual Italian title for a "how to" screen.
+h_title	ISTRUZIONI
+h_move	MUOVI CURSORE
+h_page	PAGINA PREC./SUCC.
+h_open	APRI / MENU FILE
+h_back	INDIETRO
+h_recent	RECENTI/PREFERITI
+h_jump	SALTA PER INIZIALE
+h_sort	CAMBIA ORDINE
+h_favhow	PREFERITI: MENU FILE (A)
+h_sortnow	ORDINE:
+h_lang	LINGUA
+h_maps	MAPPER SUPPORTATI
+f_title	RECENTI / PREFERITI
+f_recent	GIOCHI RECENTI
+f_favs	PREFERITI
+f_keys	A:GIOCA SEL:RIMUOVI B:INDIETRO
+f_none	(NESSUNO)
+i_title	INFO ROM
+i_format	FORMATO
+i_sides	LATI
+i_game	GIOCO
+i_region	REGIONE
+i_bios	BIOS
+i_mapper	MAPPER
+i_prg	PRG
+i_chr	CHR
+# MIRROR.: mirroring kept in English (emulator convention). 8 max.
+i_mirror	MIRROR.
+i_battery	BATTERIA
+i_trainer	TRAINER
+# GIOCABIL = giocabile cut to 8 tiles (no room for a dot).
+i_support	SUPPORTO
+v_yes	SÌ
+v_no	NO
+v_yescore	SÌ (CORE %)
+v_nomap	? (NO MAPROUT.BIN)
+v_four	QUATTRO SCHERMI
+v_vert	VERTICALE
+v_horiz	ORIZZONTALE
+# HEADER kept in English (iNES/FDS header, common in IT ROM communities); "DISCO" dropped to fit.
+v_fdshdr	FDS (CON HEADER)
+v_fdsnohdr	FDS (SENZA HEADER)
+v_ntscj	NTSC (GIAPPONE)
+v_ram	(RAM)
+v_readerr	ERRORE DI LETTURA
+v_notfds	NON È UN'IMMAGINE FDS
+v_fdsmax	FDS: MAX 4 LATI
+v_notnes	NON È UN FILE NES
+k_back	B:INDIETRO
+m_title	MAPPER SUPPORTATI: %
+# legal note reflowed over three rows.
+m_note1	N8 POLYGLOT: FIRMWARE
+m_note2	INDIPENDENTE PER CLONI DI
+m_note3	EVERDRIVE N8, NON DI KRIKZZ.
+s_fail	SALVATAGGIO SU SD FALLITO
+s_retry	RIPROVA
+s_discard	SCARTA SALVATAGGIO
+v_palfix	NTSC SU PAL: CORR.
+v_palhint	SENZA CORR.: B+A ALL'AVVIO

@@ -1,0 +1,162 @@
+# N8 Polyglot - menu texts, English master.
+#
+# Format: id <TAB> group <TAB> max tiles <TAB> text
+# - "max tiles": one tile per character (a Japanese/Korean character is one
+#   tile too). Translations must not be longer.
+# - "%" is replaced by a number (or, where noted, by another value).
+# - Button names stay as on the controller: A, B, START, SELECT, ST:, SEL:.
+#   Arrows: ← ↑ → ↓ (U+2190-2193).
+# - The menu font is uppercase-styled; English uses CAPITALS.
+#
+# Groups (where the text appears): L = file list (status row, popup), H = help screen, F = recent/favorites screen, I = ROM info
+# screen, M = supported mappers screen, S = save error screen, E = shown alone
+# (messages, errors on the status row after "ERROR 4C"), N = language name.
+
+# --- language name, written in the language itself (help screen)
+lang_name	N	12	ENGLISH
+
+# --- file list: bottom row (status row). Keep the button prefixes.
+st_help	L	30	A:MENU B:BACK ST:FAV SEL:HELP
+st_empty	L	30	(EMPTY)  B:BACK
+# messages on the status row after the file menu's "favorite" item
+fav_add	E	30	ADDED TO FAVORITES
+fav_del	E	30	REMOVED FROM FAVORITES
+fav_full	E	30	FAVORITES FULL / NO FAV.BIN
+# row 2, right half: number of entries in the folder ("12 ITEMS")
+pos_items	L	18	% ITEMS
+# row 2 while a big folder is being read: % = entries read so far
+pos_read	E	18	READ %
+# middle of the screen while a big folder is read ("LOADING 928 FILES")
+ld_files	E	24	LOADING % FILES
+# while the folder is being sorted (dots are added after it)
+sorting	E	18	SORTING
+# status row while a battery save is written to the SD card
+saving	E	30	SAVING...
+# popup "file menu" (A on a game): title and the four items
+box_title	L	14	FILE MENU
+# start the game (and remember it as the "START:" game)
+box_load	L	14	START GAME
+# only remember it as the game the START button starts, do not start now
+box_only	L	14	SET AS START
+# show the ROM information screen
+box_info	L	14	ROM INFO
+# add the game to favorites, or remove it if it is there
+box_fav	L	14	FAVORITE +/-
+# "ERROR" before the hex error code on the status row
+err_pre	E	6	ERROR
+# loading screen while a game is started
+ld_now	E	20	LOADING...
+
+# --- error messages (status row after "ERROR 4C "): short, what is wrong
+e_01	E	20	SD CARD NO ANSWER
+e_03	E	20	SD CARD TIMEOUT
+e_10	E	20	SD READ REFUSED
+e_11	E	20	SD READ TIMEOUT
+e_20	E	20	NO PARTITION TABLE
+e_21	E	20	NOT FAT32
+e_23	E	20	BAD CLUSTER
+e_24	E	20	FILE CUT SHORT
+e_40	E	20	NOT A NES FILE
+e_41	E	20	SIZE NOT SUPPORTED
+e_42	E	20	TRAINER UNSUPPORTED
+# the game's mapper (cartridge hardware type) has no core file
+e_43	E	20	MAPPER UNSUPPORTED
+e_44	E	20	NO EDFC/MAPROUT.BIN
+# the core file (.RBF) for this mapper is missing on the card
+e_45	E	20	CORE FILE MISSING
+# the core file is fragmented on the card (copy it again)
+e_46	E	20	CORE FILE SPLIT UP
+e_47	E	20	LOADER TOO BIG
+e_48	E	20	SAVE NOT WRITTEN YET
+e_4A	E	20	SAVE FROM OTHER CARD
+e_4B	E	20	SAVE FILE CHANGED
+e_4C	E	20	LAST GAME NOT FOUND
+e_50	E	20	NO EDFC/DISKSYS.ROM
+e_51	E	20	UNKNOWN FDS BIOS
+e_52	E	20	NOT AN FDS IMAGE
+e_53	E	20	FDS: MAX 4 SIDES
+
+# --- help screen (SELECT). Left column = button (not translated), right
+# column = what it does (max 18).
+h_title	H	28	HOW TO USE
+h_move	H	18	MOVE CURSOR
+h_page	H	18	PREVIOUS/NEXT PAGE
+h_open	H	18	OPEN / FILE MENU
+h_back	H	18	BACK
+h_recent	H	18	RECENT/FAVORITES
+h_jump	H	18	JUMP BY INITIAL
+h_sort	H	18	CHANGE SORT ORDER
+# full row: how to add a favorite
+h_favhow	H	28	FAVORITES: FILE MENU (A)
+# followed by the current order: A-Z, Z-A or SD (= order on the card)
+h_sortnow	H	16	SORT ORDER:
+# after "START:"; the current language's name follows on the next row
+h_lang	H	20	LANGUAGE
+# after "SELECT:"
+h_maps	H	20	SUPPORTED MAPPERS
+
+# --- recent games / favorites screen (START)
+f_title	F	28	RECENT / FAVORITES
+f_recent	F	24	RECENT GAMES
+f_favs	F	24	FAVORITES
+f_keys	F	30	A:START SEL:REMOVE B:BACK
+f_none	F	26	(NONE)
+
+# --- ROM info screen. Labels (left, max 8) and values (right, max 20).
+i_title	I	28	ROM INFO
+i_format	I	8	FORMAT
+i_sides	I	8	SIDES
+# FDS game code and version
+i_game	I	8	GAME
+i_region	I	8	REGION
+# FDS: is the BIOS file DISKSYS.ROM on the card
+i_bios	I	8	BIOS
+# cartridge hardware type number and name
+i_mapper	I	8	MAPPER
+# program ROM size
+i_prg	I	8	PRG
+# graphics ROM size
+i_chr	I	8	CHR
+# nametable mirroring
+i_mirror	I	8	MIRROR
+# battery-backed save RAM
+i_battery	I	8	BATTERY
+i_trainer	I	8	TRAINER
+# can this cartridge run it (is there a core)
+i_support	I	8	PLAYABLE
+v_yes	I	20	YES
+v_no	I	20	NO
+# "YES (005.RBF)": % = core file number
+v_yescore	I	20	YES (CORE %)
+v_nomap	I	20	? (NO MAPROUT.BIN)
+v_four	I	20	FOUR-SCREEN
+v_vert	I	20	VERTICAL
+v_horiz	I	20	HORIZONTAL
+v_fdshdr	I	20	FDS DISK (HEADER)
+v_fdsnohdr	I	20	FDS DISK (NO HEADER)
+v_ntscj	I	20	NTSC (JAPAN)
+# region row on a PAL console for an NTSC game: the menu corrects it
+v_palfix	I	20	NTSC ON PAL: FIX ON
+# hint under it (row 16): hold B while pressing A in the list = no correction
+v_palhint	I	28	LIST: HOLD B+A = NO FIX
+# CHR size when the game has no CHR ROM but CHR RAM
+v_ram	I	8	(RAM)
+v_readerr	I	20	READ ERROR
+v_notfds	I	28	NOT AN FDS IMAGE
+v_fdsmax	I	28	FDS: MAX 4 SIDES
+v_notnes	I	28	NOT A NES FILE
+k_back	I	30	B:BACK
+
+# --- supported mappers screen. % = number of mappers
+m_title	M	30	SUPPORTED MAPPERS: %
+# legal note, three rows
+m_note1	M	30	N8 POLYGLOT: INDEPENDENT
+m_note2	M	30	FIRMWARE FOR EVERDRIVE N8
+m_note3	M	30	CLONES, NOT MADE BY KRIKZZ.
+
+# --- save error screen (a battery save could not be written)
+s_fail	S	28	LAST SAVE NOT WRITTEN TO SD
+# after "A:"
+s_retry	S	20	RETRY
+# after "SELECT:"
+s_discard	S	20	DISCARD THE SAVE

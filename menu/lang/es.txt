@@ -1,0 +1,112 @@
+# Spanish (neutral, Spain + Latin America). Generated from en.txt.
+lang_name	ESPAÑOL
+# 31 chars with "SEL:AYUDA" (limit 30): "?" is the usual help symbol.
+st_help	A:MENÚ B:ATRÁS ST:FAV SEL:?
+st_empty	(VACÍA)  B:ATRÁS
+fav_add	AÑADIDO A FAVORITOS
+fav_del	QUITADO DE FAVORITOS
+# FAVORITOS (masc. pl.) + LLENO kept short; "lista llena" would not fit.
+fav_full	FAVORITOS LLENO / SIN FAV.BIN
+pos_items	% ELEMENTOS
+pos_read	LEÍDOS %
+ld_files	CARGANDO % ARCHIVOS
+sorting	ORDENANDO
+# GUARDAR/PARTIDA = Nintendo ES term for saving game progress.
+saving	GUARDANDO...
+box_title	MENÚ ARCHIVO
+box_load	INICIAR JUEGO
+# "START" kept as the button name: the START button will launch this game.
+box_only	FIJAR EN START
+box_info	INFO DE ROM
+box_fav	FAVORITO +/-
+err_pre	ERROR
+ld_now	CARGANDO...
+e_01	SD NO RESPONDE
+# TIEMPO AGOTADO = standard ES for "timeout".
+e_03	SD: TIEMPO AGOTADO
+e_10	LECTURA SD RECHAZADA
+e_11	SD: LECTURA AGOTADA
+e_20	SIN TABLA PARTICIÓN
+e_21	NO ES FAT32
+e_23	CLÚSTER DAÑADO
+e_24	ARCHIVO INCOMPLETO
+e_40	NO ES ARCHIVO NES
+e_41	TAMAÑO NO ADMITIDO
+e_42	TRAINER NO ADMITIDO
+# MAPPER kept in English: used as-is by ES emulator/flashcart communities.
+e_43	MAPPER NO ADMITIDO
+e_44	SIN EDFC/MAPROUT.BIN
+# CORE (as in RetroArch ES: "núcleo" also exists, but "core" is what the files are called).
+e_45	FALTA ARCHIVO CORE
+# FRAGMENTADO: the Windows ES term for fragmented files.
+e_46	CORE FRAGMENTADO
+e_47	CARGADOR MUY GRANDE
+e_48	AÚN NO SE GUARDÓ
+e_4A	PARTIDA DE OTRA SD
+e_4B	PARTIDA MODIFICADA
+e_4C	FALTA ÚLTIMO JUEGO
+e_50	SIN EDFC/DISKSYS.ROM
+e_51	BIOS FDS DESCONOCIDA
+e_52	NO ES IMAGEN FDS
+e_53	FDS: MÁX. 4 CARAS
+h_title	CÓMO SE USA
+h_move	MOVER CURSOR
+# PÁG./SIG. standard abbreviations for página/siguiente.
+h_page	PÁG. ANTERIOR/SIG.
+h_open	ABRIR / MENÚ ARCH.
+h_back	ATRÁS
+# FAVORIT. abbreviated to fit 18.
+h_recent	RECIENTES/FAVORIT.
+h_jump	SALTAR POR INICIAL
+h_sort	CAMBIAR ORDEN
+h_favhow	FAVORITOS: MENÚ ARCHIVO (A)
+h_sortnow	ORDEN:
+h_lang	IDIOMA
+h_maps	MAPPERS COMPATIBLES
+f_title	RECIENTES / FAVORITOS
+f_recent	JUEGOS RECIENTES
+f_favs	FAVORITOS
+f_keys	A:JUGAR SEL:QUITAR B:ATRÁS
+f_none	(NINGUNO)
+i_title	INFO DE ROM
+i_format	FORMATO
+i_sides	CARAS
+i_game	JUEGO
+i_region	REGIÓN
+i_bios	BIOS
+i_mapper	MAPPER
+i_prg	PRG
+i_chr	CHR
+# MIRROR.: "mirroring" kept in English (emulator convention; "espejado" is rare). 8 max.
+i_mirror	MIRROR.
+i_battery	BATERÍA
+# TRAINER kept: iNES header term.
+i_trainer	TRAINER
+i_support	JUGABLE
+v_yes	SÍ
+v_no	NO
+v_yescore	SÍ (CORE %)
+v_nomap	? (SIN MAPROUT.BIN)
+v_four	CUATRO PANTALLAS
+v_vert	VERTICAL
+v_horiz	HORIZONTAL
+v_fdshdr	DISCO FDS (CABECERA)
+# CAB. = cabecera.
+v_fdsnohdr	DISCO FDS (SIN CAB.)
+v_ntscj	NTSC (JAPÓN)
+v_ram	(RAM)
+v_readerr	ERROR DE LECTURA
+v_notfds	NO ES IMAGEN FDS
+v_fdsmax	FDS: MÁX. 4 CARAS
+v_notnes	NO ES ARCHIVO NES
+k_back	B:ATRÁS
+m_title	MAPPERS COMPATIBLES: %
+# legal note reflowed over three rows for Spanish word order.
+m_note1	N8 POLYGLOT: FIRMWARE
+m_note2	INDEPENDIENTE PARA CLONES DE
+m_note3	EVERDRIVE N8. NO ES DE KRIKZZ.
+s_fail	PARTIDA NO GUARDADA EN LA SD
+s_retry	REINTENTAR
+s_discard	DESCARTAR PARTIDA
+v_palfix	NTSC EN PAL: AJUSTE
+v_palhint	SIN AJUSTE: B+A AL INICIAR

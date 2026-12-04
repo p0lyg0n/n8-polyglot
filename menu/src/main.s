@@ -6,8 +6,15 @@
 
 .include "hw.inc"
 
+.define VERSION "1.0"       ; shown in the header and on the splash
+; PERSONAL=1 (build_mac.sh): a boot screen and header of your own, from
+; src/personal.inc (.define PERSONAL_HEADER "...", PERSONAL_NAME "...") and
+; SPLASH_TITLE (4 kanji, tools/mk_splash.py)
+.ifdef PERSONAL
+.include "personal.inc"
+.endif
 LIST_ROW   = 3
-VIS        = 24             ; visible list rows (3..26)
+VIS        = 23             ; visible list rows (3..25; 26-27 coloured: START:)
 STATUS_ROW = 28
 BTN_A      = $80
 BTN_B      = $40
@@ -19,6 +26,18 @@ BTN_LEFT   = $02
 BTN_RIGHT  = $01
 
 .segment "ZEROPAGE"
+tx_num:     .res 2          ; lang.s: the number for "%"
+tx_cnt:     .res 1          ; lang.s: tiles in KC_ROW
+tx_id:      .res 1
+win_base:   .res 2          ; big folders: entry number of LIST record 0
+d_total:    .res 2          ; entries in the folder (all windows)
+d_idx:      .res 2          ; dir_load: running entry number
+win_no:     .res 1          ; big folders: window number (0 = first)
+w_cnt:      .res 1          ; dir_load: entries left to the window boundary
+w_no:       .res 1          ; dir_load scan: windows whose start is known
+w_scan:     .res 1          ; 1 = the next dir_load is the folder's first scan
+kc_p:       .res 2          ; kanji.s: name pointer
+kc_q:       .res 2          ; kanji.s: row pointer (SRAM page 9)
 ptr:        .res 2
 row:        .res 1
 col:        .res 1
@@ -146,6 +165,9 @@ w_seed:     .res 4          ; sfn_unique: number for the 8.3 name
 
 .segment "BSS"
 namebuf:    .res 64
+kc_font:    .res 1          ; kanji.s: 1 = /EDFC/FONT.BIN usable
+srt_mode:   .res 1          ; dirsort.s: SM_AZ / SM_ZA / SM_SD
+nfold:      .res 2          ; dirsort.s: folders in the folder
 fname:      .res 11
 hdr:        .res 16
 dirstack:   .res 64
@@ -163,6 +185,14 @@ sv_k:       .res 1
 sv_n:       .res 1
 sv_have:    .res 1
 sv_name:    .res 64         ; <rom name>.sav
+lang:       .res 1          ; lang.s: chosen language (0 = English)
+tx_r:       .res 1          ; lang.s: row of tx_live / txt_c
+lang_n:     .res 1          ; languages in FONT.BIN + 1
+lang_cur:   .res 1          ; language of the loaded texts
+pd_ns:      .res 1          ; putdec: $80 = no leading spaces
+scr_t:      .res 1          ; scroll.s: frames without input
+scr_off:    .res 1          ; scroll.s: first character shown
+scr_len:    .res 1          ; scroll.s: tiles in SCR_BUF (0 = not built)
 order:      .res 128        ; list position -> LIST record (sorted, list_sort)
 console:    .res 1          ; console region (region.s: RG_NTSC/PAL/DENDY)
 gregion:    .res 1          ; region of the selected game
@@ -195,9 +225,13 @@ font:
 ; BG palette 0: the list (font colour 1); 1 and 2: the popup box (box font:
 ; colour 2 = grey background, colour 3 = text: white / yellow = highlighted).
 ; Colour 1 stays white in all three, so list text under a box attribute
-; looks unchanged until the box tiles replace it.
+; looks unchanged until the box tiles replace it. 3: title and help rows
+; (light blue, clear_screen sets their attributes).
+; colours: 0 = text (white, grey lines, yellow symbols), 1 = file menu box
+; (white, light grey frame), 2 = highlighted item / START: row (green),
+; 3 = header, help keys and status row (light blue)
 palette:
-    .byte $0F,$30,$10,$00, $0F,$30,$00,$30, $0F,$30,$00,$28, $0F,$30,$10,$00
+    .byte $0F,$30,$10,$28, $0F,$30,$10,$28, $0F,$2A,$10,$28, $0F,$21,$10,$28
 
 .segment "VECTORS"
     .word nmi, reset, nmi
@@ -273,6 +307,8 @@ reset:
     sta err
     sta depth
     sta joy_prev
+    jsr splash
+    jsr menu_gfx
     sta cur_dir
     sta cur_dir+1
     sta cur_dir+2
@@ -302,13 +338,48 @@ reset:
     PRINT "NO FAT32 VOLUME "
     jmp stop
 @mnt_ok:
+    jsr kc_init             ; /EDFC/FONT.BIN (kanji.s)
+    jsr srt_load            ; sort mode (dirsort.s)
+    jsr lang_load           ; menu language (lang.s)
+    jsr lang_set
     jsr save_boot           ; last game's battery save -> SD (save.s)
+    jsr fav_init            ; /EDFC/FAV.BIN (favs.s)
     jsr open_dir
     jsr redraw
 
 ; ---------------------------------------------------------------- main loop
+sel_down = $06FB             ; Select held (RAM free while the menu runs)
+sel_used = $06FC             ; ... and used for a chord
 main_loop:
     jsr poll_joy
+    jsr scroll_tick         ; long name of the cursor row (scroll.s)
+    lda joy                 ; Select held: chords (dirsort.s); Select alone
+    and #BTN_SELECT         ; (released unused): SUPPORTED MAPPERS
+    beq @nosel
+    lda joy_new
+    and #BTN_SELECT
+    beq :+
+    lda #0
+    sta sel_used
+    lda #1
+    sta sel_down
+:   lda joy_new
+    and #BTN_UP | BTN_DOWN | BTN_LEFT | BTN_RIGHT
+    beq main_loop
+    ldx #1
+    stx sel_used
+    jsr sel_chord
+    jmp main_loop
+@nosel:
+    lda sel_down
+    beq @plain
+    lda #0
+    sta sel_down
+    lda sel_used
+    bne @plain
+    jsr help_screen         ; controls; Select again: mappers (help.s)
+    jmp main_loop
+@plain:
 
     ; up/down with auto-repeat
     lda joy_new
@@ -368,7 +439,7 @@ main_loop:
     lda joy_new
     and #BTN_START
     beq @b
-    jsr lg_start            ; the stored game (lastgame.s)
+    jsr fav_screen          ; recent games / favorites (favs.s)
     jmp main_loop
 @b: lda joy_new
     and #BTN_B
@@ -376,16 +447,34 @@ main_loop:
     jsr go_back
     jmp main_loop
 @sel:
-    lda joy_new
-    and #BTN_SELECT
-    beq @none
-    jsr map_info            ; SUPPORTED MAPPERS (mapinfo.s)
-@none:
     jmp main_loop
+
+; Select + Up/Down: sort mode, Select + Left/Right: previous/next initial
+sel_chord:
+    tax
+    lda dcount
+    beq @r
+    txa
+    and #BTN_UP
+    beq :+
+    lda #$FF
+    jmp srt_cycle
+:   txa
+    and #BTN_DOWN
+    beq :+
+    lda #1
+    jmp srt_cycle
+:   txa
+    and #BTN_RIGHT
+    beq :+
+    jmp jump_next
+:   jmp jump_prev
+@r: rts
 
 ; next frame: joy = buttons held, joy_new = pressed since the last call
 poll_joy:
     jsr vwait
+    jsr deco_tick           ; (deco.s)
     jsr read_joy
     lda joy_prev
     eor #$FF
@@ -398,25 +487,30 @@ poll_joy:
 ; ---------------------------------------------------------------- actions
 cur_up:
     lda sel
-    beq @done
+    beq @prev
     dec sel
     jsr fix_top
-@done:
     rts
+@prev:
+    jmp win_prev
 
 cur_down:
     lda sel
     clc
     adc #1
     cmp dcount
-    bcs @done
+    bcs @next
     sta sel
     jsr fix_top
-@done:
     rts
+@next:
+    jmp win_next
 
 page_up:
     lda sel
+    bne @in
+    jmp win_prev            ; already on the first row: previous window
+@in:
     sec
     sbc #VIS
     bcs @set
@@ -428,6 +522,12 @@ page_up:
 page_down:
     lda dcount
     beq @done
+    ldx dcount
+    dex
+    cpx sel
+    bne @in
+    jmp win_next            ; already on the last row: next window
+@in:
     lda sel
     clc
     adc #VIS
@@ -512,6 +612,9 @@ start_file:
     jsr launch              ; returns only on error
     sta err
     jsr menu_gfx
+    jsr kc_init             ; SRAM page 9 may be overwritten
+    jsr lang_set
+    jsr fav_init
     jmp redraw
 
 ; loading screen: a clean screen (the popup box and its attributes gone)
@@ -525,10 +628,12 @@ load_screen:
     lda #0
     sta PPUMASK
     jsr clear_screen
+    lda #T_LD_NOW
+    jsr tx_group
     lda #12
-    ldx #11
-    jsr gotoxy
-    PRINT "LOADING..."
+    sta tx_r
+    lda #T_LD_NOW
+    jsr txt_c
     jsr sel_rec
     ldy #0                  ; name length up to the last dot -> tmp
     ldx #$FF
@@ -552,33 +657,17 @@ load_screen:
     cmp tmp
     bne :+
     stx tmp
-:   lda #15
+:   lda rec
+    sta kc_p
+    lda rec+1
+    sta kc_p+1
+    lda tmp
+    sta kc_n
+    lda #LS_W
+    sta kc_w
+    lda #15
     ldx #LS_COL
-    jsr gotoxy              ; (keeps Y)
-    ldy #0
-@l1:
-    cpy tmp
-    bcs @done
-    cpy #LS_W
-    beq @row2
-    lda (rec),y
-    sta PPUDATA
-    iny
-    bne @l1
-@row2:
-    lda #16
-    ldx #LS_COL
-    jsr gotoxy
-    ldy #LS_W
-@l2:
-    cpy tmp
-    bcs @done
-    cpy #2 * LS_W
-    beq @done
-    lda (rec),y
-    sta PPUDATA
-    iny
-    bne @l2
+    jsr kc_name2
 @done:
     jmp show
 
@@ -597,12 +686,16 @@ BOX_ROWS_PF = 4             ; box rows per vblank (~310 cycles each)
 
 popup:
     lda dcount
-    beq @done
+    bne :+
+    rts
+:
     jsr sel_rec
     ldy #REC_ATTR
     lda (rec),y
     and #$10
-    bne @done               ; folders: no menu
+    beq :+                  ; folders: no menu
+    rts
+:
     lda #0
     sta pop_sel
     jsr box_open
@@ -621,7 +714,7 @@ popup:
     and #BTN_DOWN
     beq @b
     lda pop_sel
-    cmp #2
+    cmp #3
     beq @loop
     inc pop_sel
     jsr box_hl
@@ -639,6 +732,8 @@ popup:
     beq @load
     cmp #1
     beq @only
+    cmp #3
+    beq @fav
     jsr rom_info
     jsr menu_gfx
     jmp redraw
@@ -651,11 +746,21 @@ popup:
     jsr vwait
     jsr lg_draw
     jmp fix_scroll
+@fav:
+    jsr fav_toggle          ; FAVORITE +- (favs.s)
+    pha
+    jsr box_close
+    pla
+    tax
+    lda fav_msgs,x
+    jmp tx_status
+fav_msgs: .byte T_FAV_ADD, T_FAV_DEL, T_FAV_FULL
 @done:
     rts
 
 ; box attributes for pop_sel, then the box rows
 box_open:
+    jsr box_build
     jsr vwait
     jsr box_attr
     jsr fix_scroll
@@ -681,6 +786,9 @@ box_open:
 box_hl:
     jsr vwait
     jsr box_attr
+    lda #1
+    sta tmp+2
+    jsr box_mark
     jmp fix_scroll
 
 ; attribute bytes of the box (rows 4-19 = attribute rows 1-4, columns 8-23
@@ -697,6 +805,15 @@ box_attr:
     lda #$A5
     bne @put
 @r2:
+    cpx #3
+    bne @r3
+    lda #$55                ; rows 16-19: top = item 3
+    ldy pop_sel
+    cpy #3
+    bne @put
+    lda #$5A
+    bne @put
+@r3:
     cpx #2
     bne @put
     lda #$55                ; rows 12-15: top = item 1, bottom = item 2
@@ -729,24 +846,141 @@ box_attr:
     bne @row
     rts
 
-; box row tmp+3: 16 tiles of the box font (character + $80)
+; the box picture -> BOXBUF (16 rows of 16 tiles): grey frame (tiles
+; $80-$89, upload_font), title centred, the four items (group L texts:
+; their glyphs are in the cache)
+BOXBUF = SECBUF + $100
+box_build:
+    lda #0                  ; SECBUF no longer holds a FAT sector
+    sta fc_ok
+    sta tmp+3
+@row:
+    ldy tmp+3
+    ldx bx_kind,y
+    tya
+    asl
+    asl
+    asl
+    asl
+    sta tmp+2               ; offset of the row
+    tay
+    lda bx_l,x
+    sta BOXBUF,y
+    lda bx_m,x
+    ldx #14
+@m: iny
+    sta BOXBUF,y
+    dex
+    bne @m
+    ldx tmp+3
+    lda bx_kind,x
+    tax
+    lda bx_r,x
+    sta BOXBUF+1,y
+    ldx tmp+3
+    lda bx_text,x
+    bmi @next
+    jsr tx_prep
+    lda tx_cnt
+    cmp #14
+    bcc :+
+    lda #14
+    sta tx_cnt
+:   ldx #2                  ; items: column 2
+    lda tmp+3
+    cmp #1
+    bne :+
+    lda #14                 ; title: centred
+    sec
+    sbc tx_cnt
+    lsr
+    tax
+    inx
+:   txa
+    clc
+    adc tmp+2
+    tay
+    ldx #0
+@t: cpx tx_cnt
+    beq @next
+    lda KC_ROW,x
+    sta BOXBUF,y
+    iny
+    inx
+    bne @t
+@next:
+    inc tmp+3
+    lda tmp+3
+    cmp #BOX_H
+    beq :+
+    jmp @row
+:   lda #0
+    sta tmp+2
+    jmp box_mark
+
+; marker of the selected item in BOXBUF (box_build) / on screen (box_hl)
+box_mark:
+    ldx #0
+@i: stx tmp+3
+    txa
+    asl
+    adc #BOX_ITEM           ; (carry clear)
+    ldy tmp+2
+    beq @buf
+    ldx #BOX_COL + 1
+    jsr gotoxy
+    jsr @ch
+    sta PPUDATA
+    jmp @n
+@buf:
+    sec
+    sbc #BOX_ROW
+    asl
+    asl
+    asl
+    asl
+    tay
+    jsr @ch
+    sta BOXBUF+1,y
+@n: ldx tmp+3
+    inx
+    cpx #4
+    bne @i
+    rts
+@ch:
+    lda #' '
+    ldx tmp+3
+    cpx pop_sel
+    bne :+
+    lda #'>'
+:   rts
+
+; frame kinds: 0 side, 1 top, 2 line under the title, 3 bottom
+bx_kind: .byte 1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,3
+bx_text: .byte $FF, T_BOX_TITLE, $FF, $FF, $FF, $FF, T_BOX_LOAD, $FF
+         .byte T_BOX_ONLY, $FF, T_BOX_INFO, $FF, T_BOX_FAV, $FF, $FF, $FF
+bx_l: .byte $83, $80, $88, $85
+bx_m: .byte ' ', $81, $81, $86
+bx_r: .byte $84, $82, $89, $87
+
+; box row tmp+3 from BOXBUF
 box_row:
     lda tmp+3
     clc
     adc #BOX_ROW
     ldx #BOX_COL
     jsr gotoxy
-    ldx tmp+3
-    lda box_lo,x
-    sta ptr
-    lda box_hi,x
-    sta ptr+1
-    ldy #0
-@c: lda (ptr),y
-    ora #$80
+    lda tmp+3
+    asl
+    asl
+    asl
+    asl
+    tay
+    ldx #BOX_W
+@c: lda BOXBUF,y
     sta PPUDATA
     iny
-    cpy #BOX_W
+    dex
     bne @c
     rts
 
@@ -792,22 +1026,6 @@ box_close:
     bne @a
     jmp fix_scroll
 
-; box contents, one 16-character row each (BOX_ITEM = row 10 -> box row 6)
-box_lo:
-    .byte <bx_blank, <bx_title, <bx_line, <bx_blank, <bx_blank, <bx_blank
-    .byte <bx_load, <bx_blank, <bx_only, <bx_blank, <bx_info, <bx_blank
-    .byte <bx_blank, <bx_blank, <bx_blank, <bx_blank
-box_hi:
-    .byte >bx_blank, >bx_title, >bx_line, >bx_blank, >bx_blank, >bx_blank
-    .byte >bx_load, >bx_blank, >bx_only, >bx_blank, >bx_info, >bx_blank
-    .byte >bx_blank, >bx_blank, >bx_blank, >bx_blank
-bx_blank: .byte "                "
-bx_title: .byte "   FILE MENU    "
-bx_line:  .byte "----------------"
-bx_load:  .byte " SELECT + LOAD  "
-bx_only:  .byte "  SELECT ONLY   "
-bx_info:  .byte "    ROM INFO    "
-
 go_back:
     lda depth
     beq @done
@@ -831,19 +1049,156 @@ go_back:
 
 open_dir:
     lda #0
+    sta win_base
+    sta win_base+1
+    sta win_no
     sta sel
     sta top
-    jsr dir_load
+    lda #255                ; win_next: every window can be loaded
+    sta w_no
+    jsr ds_prep             ; progress texts (dirsort.s)
+    jsr dir_load            ; whole folder -> PRG RAM (fat32.s, dirsort.s)
     bcc @ok
     sta err
     lda #0
     sta dcount
+    sta d_total
+    sta d_total+1
     rts
 @ok:
-    jsr list_sort
-    lda #0
-    sta err
+    jsr dir_sort
+    jmp load_window         ; window 0 (dirsort.s)
+
+; ---------------------------------------------------------------- windows
+; A folder with more than MAX_ENTRIES entries is shown in windows of
+; MAX_ENTRIES (directory order, folders first): Down on the last row /
+; Right on the last row loads the next window, Up / Left on the first row
+; the previous one.
+win_next:
+    lda win_base            ; win_base + dcount < d_total ?
+    clc
+    adc dcount
+    tax
+    lda win_base+1
+    adc #0
+    cmp d_total+1
+    bcc @go
+    bne @no
+    cpx d_total
+    bcc @go
+@no:
     rts
+@go:
+    ldy win_no              ; start of the next window not kept (more
+    cpy w_no                ; than 255 windows): stay
+    bcs @no
+    stx win_base
+    sta win_base+1
+    inc win_no
+    lda #0
+    sta sel
+    sta top
+    jmp win_show
+
+win_prev:
+    lda win_base
+    ora win_base+1
+    bne @go
+    rts
+@go:
+    lda win_base
+    sec
+    sbc #MAX_ENTRIES
+    sta win_base
+    lda win_base+1
+    sbc #0
+    sta win_base+1
+    dec win_no
+    jsr win_load
+    ldx dcount              ; cursor on the last entry
+    dex
+    stx sel
+    lda #0
+    sta top
+    jsr fix_top
+    jmp win_redraw
+
+win_show:
+    jsr win_load
+win_redraw:
+    jsr redraw
+    lda sel                 ; update_list after the move: nothing to do
+    sta old_sel
+    lda top
+    sta old_top
+    rts
+
+win_load:
+    jsr vwait               ; the directory read takes a while: blank
+    lda #0
+    sta PPUMASK
+    jmp load_window
+
+; list_plain: order = record numbers in directory order (big folders)
+list_plain:
+    ldx #0
+@l: cpx dcount
+    beq @done
+    txa
+    sta order,x
+    inx
+    bne @l
+@done:
+    rts
+
+; row 2: "first-last/total" of the window when the folder has more than one
+draw_pos:
+    lda #2                  ; sort mode at the left
+    ldx #2
+    jsr gotoxy
+    jsr put_sortname
+    lda #2
+    ldx #13
+    jsr gotoxy
+    lda d_total+1
+    bne @show
+    lda d_total
+    cmp #MAX_ENTRIES+1
+    bcs @show
+    lda d_total             ; one window: "nn ITEMS", right-aligned
+    sta tx_num
+    lda #0
+    sta tx_num+1
+    lda #T_POS_ITEMS
+    jsr tx_prep
+    lda #18
+    jmp tx_right
+@show:
+    lda win_base
+    clc
+    adc #1
+    pha
+    lda win_base+1
+    adc #0
+    tax
+    pla
+    jsr putdec
+    lda #'-'
+    sta PPUDATA
+    lda win_base
+    clc
+    adc dcount
+    pha
+    lda win_base+1
+    adc #0
+    tax
+    pla
+    jsr putdec
+    lda #'/'
+    sta PPUDATA
+    lda d_total
+    ldx d_total+1
+    jmp putdec
 
 ; ---------------------------------------------------------------- drawing
 ; Cursor moves and page changes keep the picture on (a black frame per
@@ -891,6 +1246,7 @@ update_list:
 ; (a row is ~800 cycles; NTSC/Dendy vblank 2273 cycles: 2 rows; PAL 7459:
 ; 6 rows)
 draw_list_live:
+    jsr kc_page
     lda #0
     sta tmp+3
 @frame:
@@ -916,6 +1272,7 @@ fix_scroll:
     lda #0
     sta PPUSCROLL
     sta PPUSCROLL
+    lda #$08                ; sprites from $1000 (deco.s)
     sta PPUCTRL
     rts
 
@@ -926,8 +1283,14 @@ redraw:
     sta PPUMASK
     jsr draw_list
     jsr draw_status
+    jsr draw_pos
     jsr lg_draw
-    jmp show
+show_deco:                  ; the list: with the decoration sprites
+    jsr deco_hide
+    jsr show
+    lda #$1E
+    sta PPUMASK
+    rts
 
 show:
     jsr vwait
@@ -935,12 +1298,14 @@ show:
     lda #0
     sta PPUSCROLL
     sta PPUSCROLL
+    lda #$08
     sta PPUCTRL
     lda #$0A
     sta PPUMASK
     rts
 
 draw_list:
+    jsr kc_page
     lda #0
     sta tmp+3               ; visible row index
 @row:
@@ -951,149 +1316,109 @@ draw_list:
     bne @row
     rts
 
-; draw_row: list row tmp+3 (cursor, name, '/' for folders, padding)
+; draw_row: list row tmp+3: cursor, then its tiles from kc_page
 draw_row:
     lda tmp+3
     clc
     adc #LIST_ROW
     ldx #1
     jsr gotoxy
-    lda #0
-    sta width
     lda tmp+3
     clc
     adc top
     cmp dcount
-    bcs @blank
-    pha
+    bcs @sp
     cmp sel
-    bne @nocur
+    bne @sp
     lda #'>'
     bne @cur
-@nocur:
+@sp:
     lda #' '
 @cur:
     sta PPUDATA
-    inc width
-    pla
-    jsr rec_of
+    lda tmp+3
+    jsr kc_rowptr
+    lda #WIN_PAGE
+    jsr sram_page
     ldy #0
-@nm:
-    lda (rec),y
-    beq @nm_end
+@l: lda (kc_q),y
     sta PPUDATA
-    inc width
     iny
-    cpy #28
-    bne @nm
-@nm_end:
-    ldy #REC_ATTR
-    lda (rec),y
-    and #$10
-    beq @blank
-    lda #'/'
-    sta PPUDATA
-    inc width
-@blank:
-    lda width
-    cmp #30
-    bcs @next
-    lda #' '
-    sta PPUDATA
-    inc width
-    bne @blank
-@next:
-    rts
+    cpy #KC_W
+    bne @l
+    lda #SRAM_MENU
+    jmp sram_page
 
 draw_status:
     lda #STATUS_ROW
     ldx #1
     jsr gotoxy
+    lda #30
+    sta tx_w
     lda err
     bne @err
-    lda dcount
-    bne @help
-    PRINT "(EMPTY)  B:BACK               "
-    rts
-@help:
-    PRINT "A:MENU B:BACK SEL:MAPS L/R:PG "
-    rts
+    lda #T_ST_EMPTY
+    ldx dcount
+    beq :+
+    lda #T_ST_HELP
+:   jmp txt_w
 @err:
-    PRINT "ERROR "
-    lda err
-    jsr puthex
+    lda #T_ERR_PRE          ; "ERROR 4C <text>"
+    jsr tx_prep
     lda #' '
-    sta PPUDATA
-    ; message text
-    ldx #0
-@find:
-    lda err_codes,x
-    beq @nomsg
-    cmp err
-    beq @msg
-    inx
-    bne @find
-@msg:
-    txa
-    asl
-    tax
-    lda err_text,x
-    pha
-    lda err_text+1,x
-    tax
-    pla
-    jsr puts
+    jsr tx_ch
+    lda err
+    jsr tx_hex
+    lda #' '
+    jsr tx_ch
+    jsr err_tid
+    bcs @pad
+    jsr tx_app
     lda err
     cmp #$43
     bne @pad
+    lda #' '
+    jsr tx_ch
     lda mapper
     cmp #$FE                ; FDS image: MAPROUT.BIN entry $FE
     bne @dec
-    PRINT "  FDS"
+    lda #'F'
+    jsr tx_ch
+    lda #'D'
+    jsr tx_ch
+    lda #'S'
+    jsr tx_ch
     jmp @pad
 @dec:
-    lda mapper              ; decimal, right-aligned in 5 like the info screen
-    ldx #0                  ; (iNES mapper numbers are decimal everywhere)
-    jsr putdec
+    sta tx_num              ; (iNES mapper numbers are decimal everywhere)
+    lda #0
+    sta tx_num+1
+    jsr tx_dec
 @pad:
-@nomsg:
-    ldx #8                  ; clear the rest of the line
-    lda #' '
-@p: sta PPUDATA
-    dex
-    bne @p
+    jsr tx_pad
+    jmp tx_out
+
+; A = text id of the message of error err; carry set: none
+err_tid:
+    ldx #0
+@f: lda err_codes,x
+    beq @no
+    cmp err
+    beq @y
+    inx
+    bne @f
+@y: txa
+    clc
+    adc #T_E_01
+    clc
+    rts
+@no:
+    sec
     rts
 
 err_codes:
     .byte $01,$03,$10,$11,$20,$21,$23,$24,$40,$41,$42,$43,$44,$45,$46,$47
     .byte $48,$4A,$4B,$4C,$50,$51,$52,$53,0
-err_text:
-    .word t01,t03,t10,t11,t20,t21,t23,t24,t40,t41,t42,t43,t44,t45,t46,t47
-    .word t48,t4A,t4B,t4C,t50,t51,t52,t53
-t01: .byte "SD NO ANSWER",0
-t03: .byte "SD INIT TIMEOUT",0
-t10: .byte "SD READ REJECTED",0
-t11: .byte "SD READ TIMEOUT",0
-t20: .byte "NO MBR",0
-t21: .byte "NO FAT32",0
-t23: .byte "BAD CLUSTER",0
-t24: .byte "FILE CUT SHORT",0
-t40: .byte "NOT A NES FILE",0
-t41: .byte "SIZE NOT SUPPORTED",0
-t42: .byte "TRAINER NOT SUPP.",0
-t43: .byte "NO CORE: MAPPER",0
-t44: .byte "NO EDFC/MAPROUT.BIN",0
-t45: .byte "CORE RBF MISSING",0
-t46: .byte "RBF FRAGMENTED",0
-t47: .byte "RAM CODE TOO BIG",0
-t48: .byte "SAVE STILL PENDING",0
-t4A: .byte "SAVE: OTHER CARD",0
-t4B: .byte "SAVE FILE CHANGED",0
-t4C: .byte "LAST GAME NOT FOUND",0
-t50: .byte "NO EDFC/DISKSYS.ROM",0
-t51: .byte "UNKNOWN FDS BIOS",0
-t52: .byte "NOT AN FDS IMAGE",0
-t53: .byte "FDS: MAX 4 SIDES",0
 
 ; rec = LIST record shown at list position A (through the sorted order)
 rec_of:
@@ -1224,7 +1549,87 @@ menu_gfx:
     lda #1
     ldx #2
     jsr gotoxy
-    PRINT "N8-OPEN MENU 0.3"
+.ifdef PERSONAL
+    PRINT PERSONAL_HEADER       ; (src/personal.inc, not in the repository)
+.else
+    PRINT "N8 POLYGLOT "
+.endif
+    PRINT VERSION
+    rts
+
+; ---------------------------------------------------------------- splash
+; Boot screen: title (16x16 kanji from tools/mk_splash.py, tiles $01-$10),
+; name, version, credit. A button press (after all buttons were released)
+; or SPLASH_FRAMES frames go on to the menu. Long enough for TVs that take
+; a few seconds to show the picture after power-on.
+SPLASH_FRAMES = 600
+splash:
+    jsr vwait
+    lda #0
+    sta PPUMASK
+    jsr clear_screen
+.ifdef PERSONAL
+    lda #9                  ; "<kanji> N8 OS": tiles 1-4 (mk_splash.py)
+    ldx #11
+    jsr gotoxy
+    ldy #1
+@k: sty PPUDATA
+    iny
+    cpy #5
+    bne @k
+    PRINT " N8 OS"
+    lda #11
+    ldx #7
+    jsr gotoxy
+    PRINT PERSONAL_NAME
+.else
+    lda #10
+    ldx #10
+    jsr gotoxy
+    PRINT "N8 POLYGLOT"
+    lda #11
+    ldx #5
+    jsr gotoxy
+    PRINT "MULTILINGUAL NES MENU"
+.endif
+    lda #13
+    ldx #8
+    jsr gotoxy
+    PRINT "VERSION "
+    PRINT VERSION
+    lda #15
+    ldx #3
+    jsr gotoxy
+    PRINT "EN JA KO ES PT FR DE IT RU EL"
+    lda #18
+    ldx #6
+    jsr gotoxy
+    PRINT "BASED ON N8-OPEN 0.3"
+    lda #19
+    ldx #5
+    jsr gotoxy
+    PRINT "(C) KM198912, GPL-3.0"
+    lda #23
+    ldx #8
+    jsr gotoxy
+    PRINT "PRESS ANY BUTTON"
+    jsr show
+    lda #<SPLASH_FRAMES
+    sta tmp+2
+    lda #>SPLASH_FRAMES
+    sta tmp+3
+@wait:
+    jsr poll_joy
+    lda joy_new
+    bne @done
+    lda tmp+2
+    bne @dec
+    dec tmp+3
+    bmi @done
+@dec:
+    dec tmp+2
+    jmp @wait
+@done:
     rts
 
 vwait:
@@ -1233,9 +1638,8 @@ vwait:
     bpl @w
     rts
 
-; tiles $00-$7F: the font (colour 1 on the backdrop); tiles $80-$FF: the
-; box font, made from it here - the same glyph in plane 0, plane 1 all set:
-; text in colour 3 on colour 2 (the popup's grey)
+; tiles $00-$7F: the font (colour 1 on the backdrop); tiles $80-$89: the
+; file menu's frame
 upload_font:
     lda PPUSTATUS
     lda #$00
@@ -1254,32 +1658,68 @@ upload_font:
     inc ptr+1
     dex
     bne @l
-    lda #<font              ; PPU address is $0800 now
-    sta ptr
-    lda #>font
-    sta ptr+1
-    ldx #128
-@t: ldy #0
+    ldx #0                  ; PPU address is $0800 now: box frame
+@t: lda #0                  ; tiles $80-$89 in colour 2 (plane 1 only)
+    ldy #8
 @p0:
-    lda (ptr),y
-    sta PPUDATA
-    iny
-    cpy #8
-    bne @p0
-    lda #$FF
-@p1:
     sta PPUDATA
     dey
+    bne @p0
+@p1:
+    lda frame_tiles,x
+    sta PPUDATA
+    inx
+    iny
+    cpy #8
     bne @p1
-    lda ptr
-    clc
-    adc #16
-    sta ptr
-    bcc :+
-    inc ptr+1
-:   dex
+    cpx #10 * 8
     bne @t
-    rts
+    ldx #0                  ; symbols $8A-$8B in colour 3 (both planes)
+@sy:
+    ldy #0
+@s0:
+    lda sym_tiles,x
+    sta PPUDATA
+    inx
+    iny
+    cpy #8
+    bne @s0
+    txa
+    sec
+    sbc #8
+    tax
+    ldy #0
+@s1:
+    lda sym_tiles,x
+    sta PPUDATA
+    inx
+    iny
+    cpy #8
+    bne @s1
+    cpx #2 * 8
+    bne @sy
+    jsr deco_upload         ; sprite tiles (deco.s)
+    jmp kc_reset            ; the glyph cache tiles are gone
+
+; frame: top-left, top, top-right, left, right, bottom-left, bottom,
+; bottom-right, line under the title left / right
+frame_tiles:
+    .byte $00,$00,$00,$07,$0F,$1C,$18,$18
+    .byte $00,$00,$00,$FF,$FF,$00,$00,$00
+    .byte $00,$00,$00,$E0,$F0,$38,$18,$18
+    .byte $18,$18,$18,$18,$18,$18,$18,$18
+    .byte $18,$18,$18,$18,$18,$18,$18,$18
+    .byte $18,$18,$1C,$0F,$07,$00,$00,$00
+    .byte $00,$00,$00,$FF,$FF,$00,$00,$00
+    .byte $18,$18,$38,$F0,$E0,$00,$00,$00
+    .byte $18,$18,$18,$1F,$1F,$18,$18,$18
+    .byte $18,$18,$18,$F8,$F8,$18,$18,$18
+
+SYM_STAR = $8A
+SYM_PLAY = $8B
+sym_tiles:
+    .byte $10,$10,$FE,$7C,$38,$6C,$C6,$00     ; star
+    .byte $40,$60,$70,$78,$70,$60,$40,$00     ; play triangle
 
 load_palette:
     lda PPUSTATUS
@@ -1293,6 +1733,12 @@ load_palette:
     inx
     cpx #16
     bne @l
+    ldx #0                  ; sprite palettes (deco.s)
+@s: lda spr_palette,x
+    sta PPUDATA
+    inx
+    cpx #16
+    bne @s
     rts
 
 clear_screen:
@@ -1313,10 +1759,20 @@ clear_screen:
     sta PPUADDR
     lda #$C0
     sta PPUADDR
-    ldx #64
-    lda #0
-@a: sta PPUDATA
-    dex
+    ldx #0                  ; palette 3 (coloured text) for rows 0-1 (title)
+@a: lda #0                  ; and 28-29 (help / status), palette 2 (green
+    cpx #8                  ; for rows 26-27 (START: <last game>),
+    bcc @c                  ; 0 elsewhere
+    cpx #48
+    bcc @z
+    cpx #56
+    bcs @c
+    lda #$A0
+    bne @z
+@c: lda #$0F
+@z: sta PPUDATA
+    inx
+    cpx #64
     bne @a
     rts
 
@@ -1411,6 +1867,13 @@ nmi:
 .include "rominfo.s"
 .include "lastgame.s"
 .include "mapinfo.s"
+.include "kanji.s"
+.include "dirsort.s"
+.include "favs.s"
+.include "scroll.s"
+.include "help.s"
+.include "lang.s"
+.include "deco.s"
 .ifdef SDW_TEST
 .include "sdw_test.s"
 .endif

@@ -9,13 +9,14 @@
 ;   +$00  "N8LG" (written last)
 ;   +$04  volume ID          +$08  folder cluster (0 = root)
 ;   +$0C  file cluster       +$10  file size
-;   +$14  first 23 characters of the long name, 0-terminated
+;   +$14  first LG_NAME bytes of the long name, 0-terminated
 ; Start checks: the same card (volume ID), then the folder is loaded and the
 ; entry with that cluster and size is looked up; if it is not there,
 ; error $4C. Error code: $4C last game not found.
 
 LG       = $7FC0
-LG_NAME  = 23
+LG_NAME  = 38              ; bytes kept ($7FD4-$7FFA; $7FFC: dirsort.s)
+LG_SHOW  = 23              ; characters on the START: row
 LG_ROW   = 27
 
 lg_magic: .byte "N8LG"
@@ -42,43 +43,25 @@ lg_valid:
     sec
     rts
 
-; record for the selected file in cur_dir
+; record for the selected file in cur_dir (and the recent list, favs.s)
 lg_store:
+    jsr ent_build           ; FENT (favs.s)
     lda #SRAM_MENU
     jsr sram_page
     lda #0
     sta LG                  ; invalid until the magic is complete again
-    ldy #3
-@f: lda vol_id,y
-    sta LG+4,y
-    lda cur_dir,y
-    sta LG+8,y
+    ldy #FENT_LEN-1
+@c: lda FENT,y
+    sta LG,y
     dey
-    bpl @f
-    jsr sel_rec
-    ldx #7                  ; cluster and size (adjacent in the LIST record)
-    ldy #REC_CLUS+7
-@c: lda (rec),y
-    sta LG+$0C,x
-    dey
-    dex
-    bpl @c
-    ldy #0
-@n: lda (rec),y
-    sta LG+$14,y
-    beq @named
-    iny
-    cpy #LG_NAME
-    bne @n
-    lda #0
-    sta LG+$14,y
-@named:
+    cpy #4
+    bcs @c
     ldy #3
 @w: lda lg_magic,y
     sta LG,y
     dey
     bpl @w
-    rts
+    jmp recent_push
 
 ; row LG_ROW: "START: <name>" if a record exists, else blank (PPU writes:
 ; rendering off or in vblank)
@@ -89,19 +72,30 @@ lg_draw:
     jsr lg_valid
     bcs @blank
     PRINT "START: "
+    lda #<(LG + $14)
+    sta kc_p
+    lda #>(LG + $14)
+    sta kc_p+1
+    lda #0
+    sta kc_j                ; characters drawn
     ldy #0
-@l: lda LG+$14,y
-    beq @pad
-    sta PPUDATA
-    iny
+@l: lda kc_j
+    cmp #LG_SHOW
+    bcs @pad
     cpy #LG_NAME
+    bcs @pad
+    lda (kc_p),y
+    beq @pad
+    jsr put_ech             ; (kanji.s)
+    inc kc_j
     bne @l
 @pad:
-    cpy #LG_NAME
+    lda kc_j
+    cmp #LG_SHOW
     bcs @done
     lda #' '
     sta PPUDATA
-    iny
+    inc kc_j
     bne @pad
 @done:
     rts
@@ -153,6 +147,7 @@ lg_start:
     bpl @cd
 @open:
     jsr open_dir
+@window:
     lda err
     bne @show               ; folder unreadable: its error
     lda #0
@@ -176,11 +171,33 @@ lg_start:
     sta sel
     jsr fix_top
     jsr redraw
+    jsr lg_store            ; started from the favorites too: into recent
     jmp start_file
 @nxt:
     inc tmp+1
     bne @find
 @missing:
+    lda win_base            ; big folder: look in the next window
+    clc
+    adc dcount
+    tax
+    lda win_base+1
+    adc #0
+    cmp d_total+1
+    bcc @more
+    bne @none
+    cpx d_total
+    bcs @none
+@more:
+    ldy win_no
+    cpy w_no
+    bcs @none
+    stx win_base
+    sta win_base+1
+    inc win_no
+    jsr load_window
+    jmp @window
+@none:
     lda #$4C
     sta err
 @show:

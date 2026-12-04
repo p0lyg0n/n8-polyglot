@@ -69,10 +69,11 @@ rc_entry:
     sta N8_IDX
     lda cfg_map
     sta N8_DAT
-    lda #FPGA_CART_CFG      ; short reset = back to the menu
-    sta N8_IDX
-    lda #0
-    sta N8_DAT
+    lda #FPGA_CART_CFG      ; 1 = long M2 timeout ("reset to game" ON): with
+    sta N8_IDX              ; the short one (0) a reset that paused M2 for a
+    lda #1                  ; few us switched the core to menu mode, which the
+    sta N8_DAT              ; clone cannot return to: games restarted only
+                            ; sometimes (Gaplus, Mr. Splash, 2026-12-04)
     ; registers Krikzz's menu (v1.26) writes right before every game start;
     ; our core ignores them, the CPLD may not (reset -> menu under test):
     ; $8B/$8C save-state keys ($FF = off), $8F = 0, $90 = $1A
@@ -368,6 +369,13 @@ rc_ncfg:
 ; cores (e.g. the original firmware's, renamed) without the signature
 ; window; they are accepted without the test.
 rc_probe:
+.ifdef ORIG_CORES
+    ; build for boards whose FPGA only runs the original firmware's cores
+    ; (n8-open's own RBFs do not start there): every core is accepted
+    ; without the $5000 signature test, which those cores do not have.
+    sec
+    rts
+.endif
 .ifdef AB_TEST
     lda core_num
     cmp #200

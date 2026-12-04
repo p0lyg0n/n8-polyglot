@@ -1,148 +1,391 @@
-# n8-open
+# N8 Polyglot — multilingual menu for EverDrive N8 clone cartridges (NES / Famicom)
 
-Open firmware for the EverDrive N8 clone cartridge (NES, 72-pin): menu,
-loader and FPGA mapper cores, written from scratch.
+**English · 日本語 · 한국어 · Español · Português · Français · Deutsch · Italiano · Русский · Ελληνικά**
 
-**n8-open is not affiliated with Krikzz.** It is independent firmware for
-clones of the EverDrive N8, written from public documentation (NESdev wiki)
-and our own hardware measurements; no Krikzz code is included or used. Some
-menu conventions (file menu, last game) follow the original's behaviour so
-that users find their way around.
+N8 Polyglot is a free replacement menu (`OS.BIN`) for **EverDrive N8 clone
+cartridges** (NES 72-pin and Famicom 60-pin). It shows the menu **and your
+file names** in 10 languages: English, Japanese (kana and kanji), Korean
+(Hangul), Spanish, Portuguese, French, German, Italian, Russian (Cyrillic)
+and Greek.
 
-The cartridge: Altera Cyclone II EP2C5 (mapper cores), MAX II CPLD (bus
-glue, SD card, FPGA configuration), 512 KB PRG and CHR SRAM, battery-backed
-save SRAM (a 256 KB chip of which 128 KB are reachable), the BIOS in flash. n8-open replaces what lives on
-the SD card - `/EDFC/OS.BIN`, `/EDFC/MAPROUT.BIN` and `/EDFC/MAPS/*.RBF`;
-the cartridge's own BIOS stays as it is and starts it.
+![screen](screenshots/list.png)
 
-## Caveat: the BIOS
+- File names like `ドラゴンクエスト.nes`, `젤다의 전설.nes`, `Тетрис.nes`,
+  `Château.nes` are shown as they are, no more `????`.
+- Change the language on the help screen; your choice is kept after power-off.
+- Recent games and favorites, sorting (A-Z, Z-A, card order), jump by
+  initial letter, ROM information, battery saves to the SD card.
+- Based on the open firmware **n8-open**. Not made by, and not affiliated
+  with, Krikzz (the maker of the original EverDrive).
 
-The BIOS in the clone's flash is most likely an older version of Krikzz's
-original firmware: on the cartridge n8-open was developed on, its error
-screen (missing files) points to Krikzz's website. n8-open deliberately
-leaves it untouched - reflashing it risks bricking the cartridge, and
-recovery would need a programmer or JTAG. So n8-open depends on that BIOS
-to load `OS.BIN` and the cores from the SD card; what is known about it is
-in `docs/hw-interface.md`.
+## Download
 
-## Status
+**[Download the latest N8-Polyglot zip from Releases](https://github.com/p0lyg0n/n8-polyglot/releases/latest)** —
+unzip it; the folder `SD` is what goes on the card.
+(日本語: [Releases](https://github.com/p0lyg0n/n8-polyglot/releases/latest) から zip をダウンロードして展開します。`SD` フォルダの中身をカードに入れます。)
 
-![Mapper chart: n8-open cores (green), original firmware only (yellow), neither (white)](assets/mappers.svg)
+Jump to your language:
+[English](#english) ·
+[日本語](#日本語) ·
+[한국어](#한국어) ·
+[Español](#español) ·
+[Português](#português) ·
+[Français](#français) ·
+[Deutsch](#deutsch) ·
+[Italiano](#italiano) ·
+[Русский](#русский) ·
+[Ελληνικά](#ελληνικά)
 
-Generated from `cores/cores.txt` and `docs/mappers.md` by
-`python tools/mk_assets.py`; details per mapper: `docs/mappers.md`.
+---
 
-| | |
+## English
+
+### What you need
+
+- An **EverDrive N8 clone** cartridge (the kind sold online as "EverDrive N8",
+  "N8 flash cart", often with a FPGA board inside).
+- A **microSD / SD card** (up to 32 GB is the safest choice), formatted as **FAT32**.
+- A computer with an SD card reader.
+
+### Install (5 minutes)
+
+1. **Back up** everything on your SD card to your computer (games, saves).
+2. **Format** the card as **FAT32**.
+   - Windows: right-click the card → *Format* → File system *FAT32*.
+     (Cards over 32 GB: use the free tool "guiformat / FAT32 Format".)
+   - Mac: *Disk Utility* → select the card → *Erase* → Format *MS-DOS (FAT)*,
+     Scheme *Master Boot Record*.
+3. Open the folder `SD` in this package. Copy the folder **`EDFC`** to the
+   card **first**, before anything else.
+4. Copy your games (`.nes`, `.fds`) to the card. Folders are fine.
+5. Put the card in the cartridge, the cartridge in the console, switch on.
+
+> **Why "first"?** The cartridge's start-up program can only read
+> `EDFC/OS.BIN` if it is stored in one piece. On an empty card it always is.
+
+### Choose your language
+
+The menu starts in English. Press **SELECT** (help screen), then **START**
+until your language is shown. Press **B** to go back. Done — the choice is
+remembered.
+
+### Controls
+
+| Button | What it does |
 |---|---|
-| Menu | browse (FAT32, long names, sorted), ROM info, game start, battery saves to SD |
-| Menu core | `255.RBF` |
-| NROM (0) | `100.RBF` |
-| MMC1 (1) | `101.RBF` |
-| UxROM (2) | `102.RBF` |
-| CNROM (3) | `103.RBF` |
-| MMC3 (4) | `104.RBF` |
-| MMC5 (5) | `105.RBF` - banking, ExRAM, fill mode, scanline IRQ, extended attributes, split screen, audio (2 pulses + PCM on `cpu_exp`); saves 8 KB only |
-| AxROM (7) | `107.RBF` |
-| MMC2 (9), MMC4 (10) | `109.RBF`, `110.RBF` - CHR latches ($FD/$FE tiles); MMC4 with PRG RAM |
-| VRC2 / VRC4 (21, 22, 23, 25) | `121.RBF`, `122.RBF`, `123.RBF`, `125.RBF` - banking, IRQ, both address wirings per mapper |
-| VRC6 (24, 26) | `124.RBF`, `126.RBF` - banking, IRQ, audio (2 pulses + saw on `cpu_exp`) |
-| GxROM (66) | `166.RBF` |
-| Sunsoft FME-7 (69) | `169.RBF` - banking, CPU-cycle IRQ (with the NTSC-on-PAL correction); no 5B audio yet |
-| Camerica / Codemasters (71) | `171.RBF` - incl. Fire Hawk's one-screen mirroring |
-| Color Dreams (11) | `111.RBF` |
-| BNROM / NINA-001 (34) | `134.RBF` - both boards in one core |
+| ↑ ↓ | move the cursor |
+| ← → | previous / next page |
+| A | open a folder / file menu (start game, set as START game, ROM info, favorite) |
+| B | back |
+| START | recent games and favorites |
+| SELECT + ← → | jump to the next / previous initial letter |
+| SELECT + ↑ ↓ | change the sort order |
+| SELECT | help (START there: language, SELECT there: supported mappers) |
 
-Expansion audio was tested on an original N8 (all of it plays) and one
-clone, whose board only passes part of it (low tones yes, higher tones no).
-Other clones may differ.
+### Update from an older version
 
-Full list (the 151 mappers the original firmware supports, with our
-status per mapper): `docs/mappers.md`.
+Copy the new `EDFC/OS.BIN` and `EDFC/FONT.BIN` over the old ones. If the
+cartridge no longer starts (black screen or an error from the cartridge),
+the copied `OS.BIN` is in pieces: back up the card, format it and install
+again as above (`EDFC` first).
 
-Planned: MMC5 saves > 8 KB. Open items
-and test results: `BACKLOG.md`.
+### Problems
 
-## NTSC games on PAL consoles
+| You see | Do this |
+|---|---|
+| File names show `?` | `EDFC/FONT.BIN` is missing — copy it again. |
+| Menu stays in English, language cannot be changed | same: `EDFC/FONT.BIN` is missing or old. |
+| `ERROR 45 CORE FILE MISSING` | copy the whole `EDFC/MAPS` folder again. |
+| `ERROR 43 MAPPER UNSUPPORTED` | this game's hardware type is not supported yet (see SELECT → SELECT). |
+| `ERROR 46 CORE FILE SPLIT UP` | format the card and install again (`EDFC` first). |
+| Black screen at power-on | install again on a freshly formatted card (`EDFC` first). |
 
-Many NTSC games (USA, Japan) lose their status bar on a PAL console: the
-PAL vblank is about 50 lines longer and a line has fewer CPU cycles, so
-splits timed for NTSC fire too early. n8-open corrects this where it can:
+---
 
-- The menu measures the console's region at power-on (NTSC, PAL or Dendy)
-  and reads the game's region from the NES 2.0 header, the iNES PAL flag or
-  the file name ("(Europe)", "(E)", "(PAL)"; otherwise NTSC).
-- For an NTSC game on a PAL console, cores with CPU-cycle IRQs (VRC6 so
-  far) count PAL lines and skip the extra vblank time. Example: Akumajou
-  Densetsu's status bar.
-- Games whose own code times out get a small patch while loading, from a
-  verified list (`menu/src/region.s`); the ROM file is not changed, and the
-  patch is only applied if every original byte at the spot matches.
-  Example: Castlevania (USA).
-- The info screen (Select) shows `REGION   NTSC ON PAL NES: FIX` when this
-  applies. Holding B while starting the game with A turns it off.
+## 日本語
 
-What it cannot change: the game runs at 50 instead of 60 frames per second
-(slower game and music), and timing problems in games not covered by the
-list. MMC3 games count real PPU lines and need no correction.
+**エバードライブN8互換機（ファミコン／NES）用の日本語・多言語メニュー**です。
+メニューの文字と**ファイル名**が日本語（ひらがな・カタカナ・漢字）で表示されます。
+ほかに英語・韓国語・スペイン語・ポルトガル語・フランス語・ドイツ語・
+イタリア語・ロシア語・ギリシャ語に切り替えられます。
 
-## Layout
+- `ドラゴンクエスト.nes` のような日本語ファイル名がそのまま読めます（`????` になりません）
+- 最近遊んだゲーム・お気に入り、並び替え（A-Z / Z-A / SDの順）、頭文字ジャンプ、ROM情報、
+  バッテリーセーブのSDカード保存
+- オープンソースのファームウェア **n8-open** がもとになっています。
+  本家EverDriveの開発元 Krikzz とは関係ありません。
+
+### 用意するもの
+
+- **エバードライブN8の互換機**（通販で「EverDrive N8」「N8 フラッシュカート」として売られているもの）
+- **microSD / SDカード**（32GB以下が安心）。**FAT32** で使います
+- SDカードを読めるパソコン
+
+### 入れかた（5分）
+
+1. SDカードの中身（ゲーム・セーブ）を**パソコンにバックアップ**します。
+2. カードを **FAT32 でフォーマット**します。
+   - Windows：カードを右クリック →「フォーマット」→ ファイルシステム「FAT32」
+     （32GBより大きいカードは無料ツール「FAT32 Format（guiformat）」を使います）
+   - Mac：「ディスクユーティリティ」→ カードを選ぶ →「消去」→
+     フォーマット「MS-DOS (FAT)」、方式「マスター・ブート・レコード」
+3. このパッケージの `SD` フォルダを開き、**`EDFC` フォルダを最初に**カードへコピーします。
+4. ゲーム（`.nes` / `.fds`）をカードにコピーします。フォルダ分けしてもかまいません。
+5. カードをカートリッジに入れ、本体に差して電源を入れます。
+
+> **なぜ「最初に」？** カートリッジの起動プログラムは、`EDFC/OS.BIN` が
+> カード上で1かたまりで置かれていないと読めません。空のカードに最初に入れれば必ずそうなります。
+
+### 日本語にする
+
+最初は英語で起動します。**SELECT**（ヘルプ画面）を押し、**START** を何回か押して
+「日本語」にします。**B** で戻ります。設定は電源を切っても残ります。
+
+### ボタン
+
+| ボタン | はたらき |
+|---|---|
+| ↑ ↓ | カーソル移動 |
+| ← → | 前／次のページ |
+| A | フォルダを開く／ファイルメニュー（ゲームを始める・STARTボタンに登録・ROM情報・お気に入り） |
+| B | 戻る |
+| START | 最近のゲーム／お気に入り |
+| SELECT + ← → | 頭文字でジャンプ |
+| SELECT + ↑ ↓ | 並び順を変える |
+| SELECT | ヘルプ（そこで START：言語、SELECT：対応マッパー一覧） |
+
+### 古い版からの更新
+
+新しい `EDFC/OS.BIN` と `EDFC/FONT.BIN` を上書きコピーします。
+もし起動しなくなったら（真っ黒、またはカートリッジのエラー画面）、`OS.BIN` が
+ばらばらに書かれています。バックアップしてからフォーマットし、上の手順（`EDFC` を最初に）で入れ直してください。
+
+### こまったとき
+
+| 症状 | 対処 |
+|---|---|
+| ファイル名が `?` になる | `EDFC/FONT.BIN` がありません。コピーし直してください |
+| 英語のまま言語を変えられない | 同じく `EDFC/FONT.BIN` がないか古い版です |
+| `エラー 45`（コアファイルがない） | `EDFC/MAPS` フォルダを丸ごとコピーし直してください |
+| `エラー 43`（未対応のマッパー） | そのゲームの基板の種類はまだ対応していません（SELECT → SELECT で一覧） |
+| `エラー 46` / 電源を入れても真っ黒 | フォーマットして入れ直してください（`EDFC` を最初に） |
+
+---
+
+## 한국어
+
+**에버드라이브 N8 호환 카트리지(패미컴/NES)용 다국어 메뉴**입니다. 메뉴와
+**파일 이름이 한글로** 표시됩니다(`젤다의 전설.nes` 등, `????`로 깨지지 않음).
+일본어, 영어 등 10개 언어를 지원합니다. 원래 EverDrive 제작사 Krikzz와는 관계없습니다.
+
+### 준비물
+- 에버드라이브 N8 호환 카트리지, microSD/SD 카드(32GB 이하 권장, **FAT32**), SD 카드를 읽을 수 있는 PC
+
+### 설치
+1. SD 카드의 내용(게임, 세이브)을 PC에 **백업**합니다.
+2. 카드를 **FAT32로 포맷**합니다. (Windows: 카드 오른쪽 클릭 → 포맷 → FAT32. Mac: 디스크 유틸리티 → 지우기 → MS-DOS (FAT), 마스터 부트 레코드)
+3. 이 패키지의 `SD` 폴더에 있는 **`EDFC` 폴더를 가장 먼저** 카드에 복사합니다.
+4. 게임 파일(`.nes`, `.fds`)을 복사합니다.
+5. 카드를 카트리지에 넣고 전원을 켭니다.
+
+> `EDFC/OS.BIN`은 카드에 한 덩어리로 저장되어 있어야 읽을 수 있습니다. 빈 카드에 가장 먼저 복사하면 항상 그렇게 됩니다.
+
+### 한국어로 바꾸기
+처음에는 영어로 시작합니다. **SELECT**(도움말)를 누르고 **START**를 눌러 「한국어」를 고른 뒤 **B**로 돌아갑니다. 전원을 꺼도 유지됩니다.
+
+### 버튼
+↑↓ 커서 이동 · ←→ 이전/다음 페이지 · A 폴더 열기/파일 메뉴 · B 뒤로 · START 최근/즐겨찾기 · SELECT+←→ 첫 글자로 이동 · SELECT+↑↓ 정렬 순서 변경 · SELECT 도움말
+
+### 문제 해결
+- 파일 이름이 `?`로 나옴, 언어를 바꿀 수 없음 → `EDFC/FONT.BIN`을 다시 복사하세요.
+- 오류 45 → `EDFC/MAPS` 폴더를 다시 복사하세요. 오류 43 → 아직 지원하지 않는 매퍼입니다.
+- 화면이 검게 나옴 / 오류 46 → 카드를 포맷하고 `EDFC`부터 다시 설치하세요.
+
+---
+
+## Español
+
+**Menú multilingüe para cartuchos clon de EverDrive N8 (NES / Famicom).**
+Muestra el menú y **los nombres de archivo con tildes y ñ** (`Ñandú.nes`) y en 10 idiomas.
+No está hecho por Krikzz ni tiene relación con él.
+
+**Necesitas:** un cartucho clon EverDrive N8, una tarjeta microSD/SD (mejor ≤ 32 GB) en **FAT32** y un ordenador.
+
+**Instalación**
+1. Haz una **copia de seguridad** de la tarjeta (juegos y partidas).
+2. **Formatea** la tarjeta en **FAT32** (Windows: clic derecho → Formatear → FAT32; Mac: Utilidad de Discos → Borrar → MS-DOS (FAT), Registro de arranque maestro).
+3. Copia la carpeta **`EDFC`** (dentro de `SD`) a la tarjeta **antes que nada**.
+4. Copia tus juegos (`.nes`, `.fds`).
+5. Mete la tarjeta en el cartucho y enciende la consola.
+
+**Cambiar a español:** pulsa **SELECT** (ayuda), luego **START** hasta ver «ESPAÑOL», y **B** para volver. Se guarda al apagar.
+
+**Botones:** ↑↓ mover · ←→ página · A abrir / menú de archivo · B atrás · START recientes/favoritos · SELECT+←→ saltar por inicial · SELECT+↑↓ orden · SELECT ayuda.
+
+**Problemas:** nombres con `?` o no se puede cambiar el idioma → vuelve a copiar `EDFC/FONT.BIN`. Error 45 → copia de nuevo `EDFC/MAPS`. Error 43 → mapper aún no compatible. Pantalla negra / error 46 → formatea e instala de nuevo (`EDFC` primero).
+
+---
+
+## Português
+
+**Menu multilíngue para cartuchos clone do EverDrive N8 (NES / Famicom).**
+Mostra o menu e **os nomes de arquivo com acentos** (`Ação.nes`) em 10 idiomas.
+Não é feito pela Krikzz nem tem ligação com ela.
+
+**Você precisa de:** um cartucho clone EverDrive N8, um cartão microSD/SD (de preferência ≤ 32 GB) em **FAT32** e um computador.
+
+**Instalação**
+1. Faça **backup** do cartão (jogos e saves).
+2. **Formate** o cartão em **FAT32** (Windows: botão direito → Formatar → FAT32; Mac: Utilitário de Disco → Apagar → MS-DOS (FAT), Registro Mestre de Inicialização).
+3. Copie a pasta **`EDFC`** (dentro de `SD`) para o cartão **primeiro**.
+4. Copie seus jogos (`.nes`, `.fds`).
+5. Coloque o cartão no cartucho e ligue o console.
+
+**Mudar para português:** aperte **SELECT** (ajuda), depois **START** até aparecer «PORTUGUÊS», e **B** para voltar. A escolha fica salva.
+
+**Botões:** ↑↓ mover · ←→ página · A abrir / menu do arquivo · B voltar · START recentes/favoritos · SELECT+←→ pular pela inicial · SELECT+↑↓ ordem · SELECT ajuda.
+
+**Problemas:** nomes com `?` ou idioma não muda → copie de novo `EDFC/FONT.BIN`. Erro 45 → copie de novo `EDFC/MAPS`. Erro 43 → mapper ainda não suportado. Tela preta / erro 46 → formate e instale de novo (`EDFC` primeiro).
+
+---
+
+## Français
+
+**Menu multilingue pour cartouches clones EverDrive N8 (NES / Famicom).**
+Affiche le menu et **les noms de fichiers accentués** (`Château.nes`) en 10 langues.
+Ni fait par Krikzz, ni affilié à Krikzz.
+
+**Il faut :** une cartouche clone EverDrive N8, une carte microSD/SD (idéalement ≤ 32 Go) en **FAT32** et un ordinateur.
+
+**Installation**
+1. **Sauvegardez** le contenu de la carte (jeux, sauvegardes).
+2. **Formatez** la carte en **FAT32** (Windows : clic droit → Formater → FAT32 ; Mac : Utilitaire de disque → Effacer → MS-DOS (FAT), Enregistrement de démarrage principal).
+3. Copiez le dossier **`EDFC`** (dans `SD`) sur la carte **en premier**.
+4. Copiez vos jeux (`.nes`, `.fds`).
+5. Mettez la carte dans la cartouche et allumez la console.
+
+**Passer en français :** appuyez sur **SELECT** (aide), puis **START** jusqu’à « FRANÇAIS », et **B** pour revenir. Le choix est conservé.
+
+**Boutons :** ↑↓ déplacer · ←→ page · A ouvrir / menu fichier · B retour · START récents/favoris · SELECT+←→ aller à l’initiale · SELECT+↑↓ ordre de tri · SELECT aide.
+
+**Problèmes :** noms avec `?` ou langue impossible à changer → recopiez `EDFC/FONT.BIN`. Erreur 45 → recopiez `EDFC/MAPS`. Erreur 43 → mapper pas encore pris en charge. Écran noir / erreur 46 → formatez et réinstallez (`EDFC` en premier).
+
+---
+
+## Deutsch
+
+**Mehrsprachiges Menü für EverDrive-N8-Klon-Module (NES / Famicom).**
+Zeigt das Menü und **Dateinamen mit Umlauten** (`Straße Über.nes`) in 10 Sprachen.
+Nicht von Krikzz und nicht mit Krikzz verbunden.
+
+**Du brauchst:** ein EverDrive-N8-Klon-Modul, eine microSD/SD-Karte (am besten ≤ 32 GB) mit **FAT32** und einen Computer.
+
+**Installation**
+1. **Sichere** den Inhalt der Karte (Spiele, Spielstände).
+2. **Formatiere** die Karte mit **FAT32** (Windows: Rechtsklick → Formatieren → FAT32; Mac: Festplattendienstprogramm → Löschen → MS-DOS (FAT), Master Boot Record).
+3. Kopiere den Ordner **`EDFC`** (in `SD`) **als Erstes** auf die Karte.
+4. Kopiere deine Spiele (`.nes`, `.fds`).
+5. Karte ins Modul, Modul in die Konsole, einschalten.
+
+**Auf Deutsch umstellen:** **SELECT** (Hilfe), dann **START**, bis „DEUTSCH“ erscheint, mit **B** zurück. Die Wahl bleibt gespeichert.
+
+**Tasten:** ↑↓ bewegen · ←→ Seite · A öffnen / Dateimenü · B zurück · START Zuletzt/Favoriten · SELECT+←→ zum Anfangsbuchstaben · SELECT+↑↓ Sortierung · SELECT Hilfe.
+
+**Probleme:** Namen mit `?` oder Sprache lässt sich nicht ändern → `EDFC/FONT.BIN` neu kopieren. Fehler 45 → `EDFC/MAPS` neu kopieren. Fehler 43 → Mapper noch nicht unterstützt. Schwarzer Bildschirm / Fehler 46 → formatieren und neu installieren (`EDFC` zuerst).
+
+---
+
+## Italiano
+
+**Menu multilingue per cartucce clone EverDrive N8 (NES / Famicom).**
+Mostra il menu e **i nomi dei file con accenti** (`Città.nes`) in 10 lingue.
+Non è fatto da Krikzz né è affiliato a Krikzz.
+
+**Serve:** una cartuccia clone EverDrive N8, una scheda microSD/SD (meglio ≤ 32 GB) in **FAT32** e un computer.
+
+**Installazione**
+1. Fai un **backup** della scheda (giochi, salvataggi).
+2. **Formatta** la scheda in **FAT32** (Windows: tasto destro → Formatta → FAT32; Mac: Utility Disco → Inizializza → MS-DOS (FAT), Master Boot Record).
+3. Copia la cartella **`EDFC`** (in `SD`) sulla scheda **per prima**.
+4. Copia i tuoi giochi (`.nes`, `.fds`).
+5. Inserisci la scheda nella cartuccia e accendi la console.
+
+**Passare all’italiano:** premi **SELECT** (aiuto), poi **START** finché appare «ITALIANO», e **B** per tornare. La scelta resta salvata.
+
+**Tasti:** ↑↓ muovi · ←→ pagina · A apri / menu file · B indietro · START recenti/preferiti · SELECT+←→ salta per iniziale · SELECT+↑↓ ordinamento · SELECT aiuto.
+
+**Problemi:** nomi con `?` o lingua non modificabile → ricopia `EDFC/FONT.BIN`. Errore 45 → ricopia `EDFC/MAPS`. Errore 43 → mapper non ancora supportato. Schermo nero / errore 46 → formatta e reinstalla (`EDFC` per prima).
+
+---
+
+## Русский
+
+**Многоязычное меню для клонов картриджа EverDrive N8 (NES / Famicom / Денди).**
+Меню и **имена файлов на русском** (`Тетрис.nes`) — больше никаких `????`. 10 языков.
+Не сделано Krikzz и не связано с Krikzz.
+
+**Нужно:** клон-картридж EverDrive N8, карта microSD/SD (лучше до 32 ГБ) в **FAT32** и компьютер.
+
+**Установка**
+1. Сделайте **резервную копию** карты (игры, сохранения).
+2. **Отформатируйте** карту в **FAT32** (Windows: правый клик → Форматировать → FAT32; Mac: Дисковая утилита → Стереть → MS-DOS (FAT), Основная загрузочная запись).
+3. Скопируйте папку **`EDFC`** (из `SD`) на карту **первой**.
+4. Скопируйте игры (`.nes`, `.fds`).
+5. Вставьте карту в картридж и включите приставку.
+
+**Включить русский:** нажмите **SELECT** (справка), затем **START**, пока не появится «РУССКИЙ», и **B** для возврата. Выбор сохраняется.
+
+**Кнопки:** ↑↓ курсор · ←→ страница · A открыть / меню файла · B назад · START недавние/избранное · SELECT+←→ переход по букве · SELECT+↑↓ сортировка · SELECT справка.
+
+**Проблемы:** в именах `?` или язык не меняется → снова скопируйте `EDFC/FONT.BIN`. Ошибка 45 → снова скопируйте `EDFC/MAPS`. Ошибка 43 → маппер пока не поддерживается. Чёрный экран / ошибка 46 → отформатируйте и установите заново (`EDFC` первой).
+
+---
+
+## Ελληνικά
+
+**Πολύγλωσσο μενού για κασέτες-κλώνους EverDrive N8 (NES / Famicom).**
+Δείχνει το μενού και **ονόματα αρχείων στα ελληνικά** (`Ωμέγα.nes`), σε 10 γλώσσες.
+Δεν είναι προϊόν της Krikzz ούτε συνδέεται με αυτήν.
+
+**Χρειάζεστε:** κασέτα-κλώνο EverDrive N8, κάρτα microSD/SD (καλύτερα ≤ 32 GB) σε **FAT32** και υπολογιστή.
+
+**Εγκατάσταση**
+1. Κρατήστε **αντίγραφο ασφαλείας** της κάρτας (παιχνίδια, αποθηκεύσεις).
+2. **Διαμορφώστε** την κάρτα σε **FAT32** (Windows: δεξί κλικ → Διαμόρφωση → FAT32· Mac: Βοήθημα δίσκων → Διαγραφή → MS-DOS (FAT), Master Boot Record).
+3. Αντιγράψτε τον φάκελο **`EDFC`** (μέσα στο `SD`) στην κάρτα **πρώτο**.
+4. Αντιγράψτε τα παιχνίδια σας (`.nes`, `.fds`).
+5. Βάλτε την κάρτα στην κασέτα και ανοίξτε την κονσόλα.
+
+**Ελληνικά στο μενού:** πατήστε **SELECT** (βοήθεια), μετά **START** μέχρι να εμφανιστεί «ΕΛΛΗΝΙΚΑ», και **B** για επιστροφή. Η επιλογή αποθηκεύεται.
+
+**Κουμπιά:** ↑↓ κέρσορας · ←→ σελίδα · A άνοιγμα / μενού αρχείου · B πίσω · START πρόσφατα/αγαπημένα · SELECT+←→ άλμα στο γράμμα · SELECT+↑↓ ταξινόμηση · SELECT βοήθεια.
+
+**Προβλήματα:** `?` στα ονόματα ή η γλώσσα δεν αλλάζει → αντιγράψτε ξανά το `EDFC/FONT.BIN`. Σφάλμα 45 → αντιγράψτε ξανά το `EDFC/MAPS`. Σφάλμα 43 → ο mapper δεν υποστηρίζεται ακόμη. Μαύρη οθόνη / σφάλμα 46 → διαμορφώστε και εγκαταστήστε ξανά (`EDFC` πρώτο).
+
+---
+
+## Package contents
 
 | Path | |
 |---|---|
-| `menu/` | the menu, 6502 assembly (cc65) - see `menu/README.md` |
-| `cores/nrom/` | all game cores (one Quartus revision per mapper) - see `cores/nrom/README.md` |
-| `cores/nrom_noret/` | the menu core `255.RBF` |
-| `cores/tb/` | Icarus Verilog testbenches |
-| `cores/cores.txt` | mapper -> core table, turned into `MAPROUT.BIN` |
-| `tools/` | simulator, SD image and FAT tools, `MAPROUT.BIN` and RBF helpers |
-| `docs/` | hardware interface and pinout as found, testing |
+| `SD/EDFC/OS.BIN` | the menu |
+| `SD/EDFC/FONT.BIN` | fonts and the texts of the 10 languages |
+| `SD/EDFC/MAPROUT.BIN`, `SD/EDFC/MAPS/*.RBF` | mapper cores (n8-open) |
+| `LICENSES.txt` | licenses |
 
-## Building
+## Credits and licenses
 
-- Cores: Quartus II 13.0 SP1 Web Edition (the last version with Cyclone II).
-  Open `cores/nrom/n8_nrom.qpf`, pick the revision, compile, then
-  `python tools/pad_rbf.py cores/nrom/output_files/<revision>.rbf <NNN> <card>/EDFC/MAPS`.
-- Menu: cc65, `menu/build.bat` -> `menu/build/OS.BIN`.
-- `MAPROUT.BIN`: `python tools/mk_maprout.py cores/cores.txt <card>/EDFC/MAPROUT.BIN`.
-- Tests: Icarus Verilog 12 and Python 3, see `docs/testing.md`.
+- Menu: based on **n8-open** by KM198912 ([n8-open-menu](https://github.com/KM198912/n8-open-menu)) —
+  GNU GPL v3 or later. Source code: <https://github.com/p0lyg0n/n8-polyglot>.
+- Japanese font: **美咲フォント (Misaki font)** by 門真 なむ (Little Limit) — free license (see `LICENSES.txt`).
+- Korean font: **Galmuri** by Lee Minseo — SIL Open Font License 1.1.
+- Not affiliated with Krikzz. "EverDrive" is a trademark of its owner,
+  used here only to say which cartridges this works with.
+- No games, BIOS or firmware dumps are included.
 
-## How it is written
-
-The cores and the menu are written from public documentation (NESdev wiki)
-and from measurements and analysis of the hardware; no code from the
-original firmware or from other cores is used. Where the documentation
-leaves a detail open, the source says what was inferred and how it was
-confirmed.
-
-No game ROMs, BIOS images or firmware dumps are part of this repository.
-
-## A note about mappers
-
-n8-open implements the mappers of commercially released games (Nintendo and
-licensed publishers, plus a few unlicensed publishers such as Color Dreams,
-Camerica and AVE) and homebrew mappers. Pirate and multicart boards - there
-are hundreds of them - are not supported by default.
-
-If you need one, open an issue with:
-- the ROM INFO screen of the file (A on the file, then `ROM INFO`), as a
-  photo or the values,
-- the file name and its CRC32 or SHA-1 checksum.
-
-Do not upload or link ROM files. Issues containing ROMs are closed without
-a response.
-
-Mapper support is tested with my own cartridges. I don't have access to an
-entire game library - a generous neighbour lends me parts of his collection -
-so for some mappers the answer may be "I don't have the hardware to test
-this yet". Please be patient; I'll try to get access to the games. In the
-meantime, pull requests with a mapper implementation are welcome, screenshots of the game running on your clone would be appreciated and make it more likely to be merged.
-
-## License
-
-n8-open is free software: you can redistribute it and/or modify it under
-the terms of the GNU General Public License as published by the Free
-Software Foundation, either version 3 of the License, or (at your option)
-any later version. See `LICENSE`.
-
-Whoever distributes built cores (`.RBF`) or menus (`OS.BIN`) must offer the
-corresponding sources under the same terms.
+<!-- search keywords: EverDrive N8 clone menu, N8 flash cart OS.BIN, NES Famicom flash cartridge Japanese menu, multilingual,
+エバードライブ N8 互換機 日本語 メニュー ファミコン 日本語ファイル名 文字化け,
+에버드라이브 N8 호환 한글 메뉴 패미컴 한글 파일명,
+EverDrive N8 clon menú español, EverDrive N8 clone menu português, menu français EverDrive N8 clone,
+EverDrive N8 Klon Menü deutsch Umlaute, EverDrive N8 clone menu italiano,
+EverDrive N8 клон меню на русском Денди Famicom, EverDrive N8 κλώνος ελληνικό μενού -->
