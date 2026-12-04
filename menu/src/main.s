@@ -6,7 +6,7 @@
 
 .include "hw.inc"
 
-.define VERSION "1.0"       ; shown in the header and on the splash
+.define VERSION "1.0.1"     ; shown in the header and on the splash
 ; PERSONAL=1 (build_mac.sh): a boot screen and header of your own, from
 ; src/personal.inc (.define PERSONAL_HEADER "...", PERSONAL_NAME "...") and
 ; SPLASH_TITLE (4 kanji, tools/mk_splash.py)

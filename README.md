@@ -58,6 +58,11 @@ Jump to your language:
 3. Open the folder `SD` in this package. Copy the folder **`EDFC`** to the
    card **first**, before anything else.
 4. Copy your games (`.nes`, `.fds`) to the card. Folders are fine.
+
+> **Mapper cores:** the package contains only the cores published by
+> [n8-open](https://github.com/KM198912/n8-open-menu/releases) (22 mappers:
+> NROM, MMC1-5, VRC, FME-7 ...). Disk System (`.fds`) and the newest mappers
+> are not in an n8-open release yet; such games show `ERROR 43` for now.
 5. Put the card in the cartridge, the cartridge in the console, switch on.
 
 > ⚠️ **Important — copy `EDFC` alone, first, on an empty card.** The
@@ -144,6 +149,11 @@ the safe way above.
      フォーマット「MS-DOS (FAT)」、方式「マスター・ブート・レコード」
 3. このパッケージの `SD` フォルダを開き、**`EDFC` フォルダを最初に**カードへコピーします。
 4. ゲーム（`.nes` / `.fds`）をカードにコピーします。フォルダ分けしてもかまいません。
+
+> **マッパーのコアについて：** パッケージには
+> [n8-open](https://github.com/KM198912/n8-open-menu/releases) が公開しているコア（22種類：
+> NROM、MMC1〜5、VRC、FME-7 など）だけが入っています。ディスクシステム（`.fds`）と
+> 最新のマッパーは、まだ n8-open のリリースに入っていないため、今は `エラー 43` になります。
 5. カードをカートリッジに入れ、本体に差して電源を入れます。
 
 > ⚠️ **大事：空のカードに、`EDFC` だけを最初にコピーしてください。**
@@ -411,7 +421,7 @@ Non è fatto da Krikzz né è affiliato a Krikzz.
 |---|---|
 | `SD/EDFC/OS.BIN` | the menu |
 | `SD/EDFC/FONT.BIN` | fonts and the texts of the 10 languages |
-| `SD/EDFC/MAPROUT.BIN`, `SD/EDFC/MAPS/*.RBF` | mapper cores (n8-open) |
+| `SD/EDFC/MAPROUT.BIN`, `SD/EDFC/MAPS/*.RBF` | mapper cores, unchanged from the [n8-open release](https://github.com/KM198912/n8-open-menu/releases) (GPL v3) |
 | `LICENSES.txt` | licenses |
 
 ## Credits and licenses
