@@ -100,4 +100,5 @@ s_fail	마지막 세이브를 SD에 저장하지 못함
 s_retry	다시 시도
 s_discard	세이브 버리기
 v_palfix	NTSC→PAL 보정 켬
-v_palhint	보정 없이: B+A로 시작
+v_palhint	보정 없이: 파일 메뉴에서
+box_nofix	보정 없이 시작

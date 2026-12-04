@@ -47,9 +47,12 @@ Generated from `cores/cores.txt` and `docs/mappers.md` by
 | VRC2 / VRC4 (21, 22, 23, 25) | `121.RBF`, `122.RBF`, `123.RBF`, `125.RBF` - banking, IRQ, both address wirings per mapper |
 | VRC6 (24, 26) | `124.RBF`, `126.RBF` - banking, IRQ, audio (2 pulses + saw on `cpu_exp`) |
 | GxROM (66) | `166.RBF` |
+| Action 53 (28), UNROM 512 (30), NSF (31) | `128.RBF`, `130.RBF`, `131.RBF` - homebrew; UNROM 512 incl. four-screen, no flash save |
+| Jaleco SS88006 (18) | `118.RBF` - banking, CPU-cycle IRQ in 4/8/12/16-bit modes (with the NTSC-on-PAL correction); no speech chip (voice samples missing) |
 | Sunsoft FME-7 (69) | `169.RBF` - banking, CPU-cycle IRQ (with the NTSC-on-PAL correction); no 5B audio yet |
 | Camerica / Codemasters (71) | `171.RBF` - incl. Fire Hawk's one-screen mirroring |
 | Color Dreams (11) | `111.RBF` |
+| CPROM (13) | `113.RBF` - 16 KB CHR RAM in 4 KB pages |
 | BNROM / NINA-001 (34) | `134.RBF` - both boards in one core |
 
 Expansion audio was tested on an original N8 (all of it plays) and one
@@ -77,9 +80,11 @@ splits timed for NTSC fire too early. n8-open corrects this where it can:
 - Games whose own code times out get a small patch while loading, from a
   verified list (`menu/src/region.s`); the ROM file is not changed, and the
   patch is only applied if every original byte at the spot matches.
-  Example: Castlevania (USA).
+  Examples: Castlevania (USA), Videomation (USA) (its canvas changes CHR
+  pages at lines timed by delay loops).
 - The info screen (Select) shows `REGION   NTSC ON PAL NES: FIX` when this
-  applies. Holding B while starting the game with A turns it off.
+  applies. The file menu's `LOAD NO PAL FIX` (only shown on a PAL
+  console) starts the game without it.
 
 What it cannot change: the game runs at 50 instead of 60 frames per second
 (slower game and music), and timing problems in games not covered by the
@@ -135,7 +140,17 @@ Mapper support is tested with my own cartridges. I don't have access to an
 entire game library - a generous neighbour lends me parts of his collection -
 so for some mappers the answer may be "I don't have the hardware to test
 this yet". Please be patient; I'll try to get access to the games. In the
-meantime, pull requests with a mapper implementation are welcome, screenshots of the game running on your clone would be appreciated and make it more likely to be merged.
+meantime, pull requests with a mapper implementation are welcome,
+screenshots of the game running on your clone would be appreciated and make
+it more likely to be merged.
+
+### Attention
+Mappers 28, 30 and 31, the homebrew mappers, are implemented but not tested.
+Feedback welcome, including pictures or videos of your clone running the
+game if you encounter bugs.
+
+The board holds at most 512 KB of PRG; larger ROMs (such as the 1 MB
+2A03 Puritans) show error 41.
 
 ## License
 

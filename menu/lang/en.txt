@@ -42,6 +42,8 @@ box_only	L	14	SET AS START
 box_info	L	14	ROM INFO
 # add the game to favorites, or remove it if it is there
 box_fav	L	14	FAVORITE +/-
+# PAL consoles only: start an NTSC game without the NTSC-on-PAL correction
+box_nofix	L	14	START (NO FIX)
 # "ERROR" before the hex error code on the status row
 err_pre	E	6	ERROR
 # loading screen while a game is started
@@ -137,8 +139,8 @@ v_fdsnohdr	I	20	FDS DISK (NO HEADER)
 v_ntscj	I	20	NTSC (JAPAN)
 # region row on a PAL console for an NTSC game: the menu corrects it
 v_palfix	I	20	NTSC ON PAL: FIX ON
-# hint under it (row 16): hold B while pressing A in the list = no correction
-v_palhint	I	28	LIST: HOLD B+A = NO FIX
+# hint under it (row 16): the file menu has an item to start without it
+v_palhint	I	28	NO FIX: USE FILE MENU (A)
 # CHR size when the game has no CHR ROM but CHR RAM
 v_ram	I	8	(RAM)
 v_readerr	I	20	READ ERROR

@@ -63,49 +63,58 @@ lg_store:
     bpl @w
     jmp recent_push
 
-; row LG_ROW: "START: <name>" if a record exists, else blank (PPU writes:
-; rendering off or in vblank)
+; row LG_ROW: "START: <name>" if a record exists, else blank. lg_prep builds
+; the 30 tiles in KC_ROW (glyph lookups are slow: never inside a vblank),
+; lg_out writes them (rendering off or in vblank)
 lg_draw:
+    jsr lg_prep
+lg_out:
     lda #LG_ROW
     ldx #1
     jsr gotoxy
+    jmp tx_out
+lg_prep:
+    lda #0
+    sta tx_cnt
     jsr lg_valid
-    bcs @blank
-    PRINT "START: "
+    bcs @pad
+    ldx #0
+@s: lda lg_start_txt,x
+    jsr tx_ch
+    inx
+    cpx #7
+    bne @s
     lda #<(LG + $14)
     sta kc_p
     lda #>(LG + $14)
     sta kc_p+1
-    lda #0
-    sta kc_j                ; characters drawn
     ldy #0
-@l: lda kc_j
-    cmp #LG_SHOW
+@l: lda tx_cnt
+    cmp #7 + LG_SHOW
     bcs @pad
     cpy #LG_NAME
     bcs @pad
     lda (kc_p),y
     beq @pad
-    jsr put_ech             ; (kanji.s)
-    inc kc_j
-    bne @l
+    bmi @w
+    iny
+    jsr tx_ch
+    jmp @l
+@w: iny
+    jsr kc_dec
+    bcs @q                  ; cut in half
+    sty kc_t
+    jsr kc_look
+    jsr tx_ch
+    ldy kc_t
+    jmp @l
+@q: lda #'?'
+    jsr tx_ch
 @pad:
-    lda kc_j
-    cmp #LG_SHOW
-    bcs @done
-    lda #' '
-    sta PPUDATA
-    inc kc_j
-    bne @pad
-@done:
-    rts
-@blank:
-    ldx #30
-    lda #' '
-@b: sta PPUDATA
-    dex
-    bne @b
-    rts
+    lda #30
+    sta tx_w
+    jmp tx_pad
+lg_start_txt: .byte "START: "
 
 ; Start: open the stored game's folder (the current one goes on the folder
 ; stack, so B leads back), put the cursor on the game and start it

@@ -105,4 +105,5 @@ s_fail	СОХРАНЕНИЕ НЕ ЗАПИСАНО НА SD
 s_retry	ПОВТОРИТЬ
 s_discard	УДАЛИТЬ СОХРАНЕНИЕ
 v_palfix	NTSC НА PAL: КОРР.
-v_palhint	БЕЗ КОРР.: B+A ПРИ ЗАПУСКЕ
+v_palhint	БЕЗ КОРР.: МЕНЮ ФАЙЛА (A)
+box_nofix	БЕЗ КОРР. PAL

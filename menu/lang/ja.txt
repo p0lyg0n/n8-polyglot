@@ -103,4 +103,5 @@ s_fail	前回のセーブをSDに書き込めませんでした
 s_retry	もう一度
 s_discard	セーブを破棄する
 v_palfix	NTSC→PAL補正あり
-v_palhint	補正なし: B+Aで起動
+v_palhint	補正なし: ファイルメニューから
+box_nofix	補正なしで始める

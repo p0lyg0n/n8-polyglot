@@ -103,4 +103,5 @@ s_fail	ΔΕΝ ΓΡΑΦΤΗΚΕ Η ΑΠΟΘ. ΣΤΗ SD
 s_retry	ΕΠΑΝΑΛΗΨΗ
 s_discard	ΑΠΟΡΡΙΨΗ ΑΠΟΘΗΚΕΥΣΗΣ
 v_palfix	NTSC ΣΕ PAL: ΔΙΟΡΘ.
-v_palhint	ΧΩΡΙΣ ΔΙΟΡΘ.: B+A ΣΤΗΝ ΕΚΚ.
+v_palhint	ΧΩΡΙΣ ΔΙΟΡΘ.: ΜΕΝΟΥ ΑΡΧΕΙΟΥ
+box_nofix	ΧΩΡΙΣ ΔΙΟΡΘ.

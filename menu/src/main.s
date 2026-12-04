@@ -763,8 +763,9 @@ popup:
 @only:
     jsr lg_store            ; SELECT ONLY: store, close, show START: <name>
     jsr box_close
+    jsr lg_prep             ; (outside the vblank)
     jsr vwait
-    jsr lg_draw
+    jsr lg_out
     jmp fix_scroll
 @fav:
     jsr fav_toggle          ; FAVORITE +- (favs.s)
