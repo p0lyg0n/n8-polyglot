@@ -178,7 +178,10 @@ module map_fds (
     wire ram_rng  = (a16 >= 16'h6000) & (a16 < 16'hE000);
     wire bios     = ~cpu_ce & (cpu_addr[14:13] == 2'b11);         // $E000-$FFFF
     wire reg_w    = lo & (cpu_addr[14:4] == 11'h402);             // $4020-$402F
-    wire reg_r    = lo & (cpu_addr[14:2] == 13'h100C);            // $4030-$4033
+    // $4030-$4033, mirrored at $5730-$5733: some consoles never pass CPU reads
+    // of $4020-$40FF to the cartridge, so the menu relocates the BIOS's and the
+    // game files' $403x reads there (same side effects, same values).
+    wire reg_r    = lo & ((cpu_addr[14:2] == 13'h100C) | (cpu_addr[14:2] == 13'h15CC));
     wire stub     = lo & (cpu_addr[14:4] == 11'h570);             // $5700-$570F
     wire idw      = lo & (cpu_addr[14:4] == 11'h571);             // $5710-$571F
     wire stub2    = lo & (cpu_addr[14:4] == 11'h572);             // $5720-$572F

@@ -38,6 +38,18 @@ FDS_ID_PAGE   = 21          ; PRG $0A800
 FDS_MAX_SIDES = 4
 FDS_KEPT      = 1           ; sides in the save SRAM (side 0)
 
+; $403x relocation (fds_bios_scan, fds_table/fds_scan): the RAM areas are
+; full, so these live at the end of SECBUF - only while no sector is read
+; (the scans clear fc_ok; the side IDs use SECBUF+0..63 afterwards)
+fp_kind = SECBUF + $1F0     ; kind of the last file header (0 = PRG)
+fs_do   = SECBUF + $1F1     ; the current block is PRG file data
+fs_a    = SECBUF + $1F2     ; fds_scan: first offset (2)
+fs_h    = SECBUF + $1F4     ; page being scanned (offset high byte)
+fs_ye   = SECBUF + $1F5     ; end index in that page (0 = 256)
+fs_y    = SECBUF + $1F6
+fs_t    = SECBUF + $1F7     ; (2)
+fs_op   = SECBUF + $1F9
+
 ; fds_detect: is the file FDS? Call after read_header returned $40 (hdr =
 ; the first 16 bytes, f_size = file size). Carry clear: yes, fds_off (0 or
 ; 16), fds_sides and fds_size set. Carry set: A = $40 (not FDS), $52, $53.
@@ -350,6 +362,7 @@ fds_go:
 @stbad:
     jmp @badbios
 @stok:
+    jsr fds_bios_scan       ; the BIOS's other $403x reads -> $573x
 
     ; --- block table staging area: all $FF
     lda #FDS_TBL_PAGE
@@ -622,6 +635,7 @@ fds_record:
 ; 254 blocks (the core's table has 256 entries per side).
 fds_table:
     lda #0
+    sta fc_ok               ; (fp_kind, fs_* in SECBUF)
     sta fp_p
     sta fp_p+1
     sta fp_e
@@ -636,6 +650,8 @@ fds_table:
     jmp @end
 :
 @in:
+    lda #0
+    sta fs_do
     ldy #0
     jsr fp_rd
     cmp #1
@@ -656,6 +672,9 @@ fds_table:
     ldy #14
     jsr fp_rd
     sta fp_size+1
+    ldy #15                 ; file kind (0 PRG, 1 CHR, 2 nametable)
+    jsr fp_rd
+    sta fp_kind
     lda #1
     sta fp_have
     lda #16
@@ -667,7 +686,10 @@ fds_table:
     beq @end
     lda #0
     sta fp_have
-    clc                     ; length = 1 + size
+    lda fp_kind             ; PRG file data: scanned for $403x reads
+    bne :+
+    inc fs_do
+:   clc                     ; length = 1 + size
     lda fp_size
     adc #1
     sta fp_len
@@ -701,6 +723,10 @@ fds_table:
     lda fp_p
     ldx fp_p+1
     jsr fp_put
+    lda fs_do
+    beq @adv
+    jsr fds_scan            ; the file's bytes: fp_p + 1 .. fp_q
+@adv:
     lda fp_q
     sta fp_p
     lda fp_q+1
@@ -796,6 +822,235 @@ fp_rd:
     sta src+1
     ldy #0
     lda (src),y
+    rts
+
+; ------------------------------------------------------------ $403x reads
+; This board never passes CPU reads of $4020-$40FF to the console (the CPU
+; gets open bus, $40; seen on an AV Famicom): neither the BIOS nor a game
+; sees $4030-$4033, so a game's own "CHANGE SIDE B" loop (Zelda II: LDA
+; $4032 once per frame) never sees the disk go. The core answers the same
+; registers at $5730-$5733 (map_fds.v), so the menu moves every absolute
+; read of $4030-$4033 there - in the BIOS (fds_bios_scan) and in the PRG
+; files of every side (fds_scan): the operand's high byte $40 -> $57.
+; fds_flush puts the $40 back when it writes side A to the .fds.
+
+; opcodes that read their absolute operand (LDA LDX LDY BIT ORA AND EOR ADC
+; CMP SBC CPX CPY, then the indexed forms)
+fs_ops: .byte $AD, $AE, $AC, $2C, $0D, $2D, $4D, $6D, $CD, $ED, $EC, $CC
+        .byte $BD, $B9, $BE, $BC, $1D, $19, $3D, $39, $5D, $59, $7D, $79
+        .byte $DD, $D9, $FD, $F9
+FS_NOPS = * - fs_ops
+
+; fs_match: carry set if A (opcode) is in fs_ops and X (operand low byte)
+; is $30-$33. Destroys X.
+fs_match:
+    pha
+    txa
+    and #$FC
+    cmp #$30
+    bne @no
+    pla
+    ldx #FS_NOPS - 1
+@o: cmp fs_ops,x
+    beq @yes
+    dex
+    bpl @o
+    clc
+    rts
+@yes:
+    sec
+    rts
+@no:
+    pla
+    clc
+    rts
+
+; fds_bios_scan: the BIOS at PRG $08000-$09FFF, 2 KB at a time through the
+; window (no BIOS read straddles a 2 KB boundary)
+fds_bios_scan:
+    lda #0
+    sta fc_ok               ; (variables in SECBUF)
+    lda #FDS_BIOS_PAGE
+    sta fs_h
+@pg:
+    lda fs_h
+    jsr fds_window
+    lda #0
+    sta ptr
+    sta fs_op               ; byte i-2
+    sta fs_t                ; byte i-1
+    lda #$48
+    sta ptr+1
+    ldy #0
+@b: lda (ptr),y
+    cmp #$40
+    bne @nx
+    lda fs_op
+    ldx fs_t
+    jsr fs_match
+    bcc @n40
+    lda #$57
+    sta (ptr),y
+@n40:
+    lda #$40
+@nx:
+    ldx fs_t
+    stx fs_op
+    sta fs_t
+    iny
+    bne @b
+    inc ptr+1
+    lda ptr+1
+    cmp #$50
+    bne @b
+    inc fs_h
+    lda fs_h
+    cmp #FDS_BIOS_PAGE + 4
+    bne @pg
+    rts
+
+; fds_scan: the data block of a PRG file on side fp_n, offsets fp_p + 1 to
+; fp_q - 1 (fp_size bytes). A $40 is checked against the two bytes before it
+; (fp_rd, then the window is mapped again); only bytes of the file count.
+fds_scan:
+    lda fp_size+1           ; shorter than 3 bytes: nothing to find
+    bne :+
+    lda fp_size
+    cmp #3
+    bcs :+
+    rts
+:   clc
+    lda fp_p
+    adc #1
+    sta fs_a
+    lda fp_p+1
+    adc #0
+    sta fs_a+1
+    sta fs_h
+@page:
+    jsr fs_map
+    ldy #0
+    lda fs_h
+    cmp fs_a+1
+    bne :+
+    ldy fs_a
+:   lda #0
+    sta fs_ye
+    lda fs_h
+    cmp fp_q+1
+    bne @loop
+    lda fp_q
+    sta fs_ye
+@loop:
+    lda (ptr),y
+    cmp #$40
+    beq @cand
+@nx:
+    iny
+    cpy fs_ye
+    bne @loop
+    lda fs_h                ; page done
+    cmp fp_q+1
+    beq @done
+    inc fs_h
+    lda fs_h
+    cmp fp_q+1
+    bne @page
+    lda fp_q                ; the end is at this page's start: done
+    bne @page
+@done:
+    rts
+@cand:
+    sty fs_y
+    sec                     ; fs_t = offset - 2, must be >= fs_a
+    tya
+    sbc #2
+    sta fs_t
+    lda fs_h
+    sbc #0
+    sta fs_t+1
+    bcc @back
+    lda fs_t
+    cmp fs_a
+    lda fs_t+1
+    sbc fs_a+1
+    bcc @back
+    lda fp_p
+    pha
+    lda fp_p+1
+    pha
+    lda fs_t
+    sta fp_p
+    lda fs_t+1
+    sta fp_p+1
+    ldy #0
+    jsr fp_rd
+    sta fs_op
+    ldy #1
+    jsr fp_rd
+    tax
+    pla
+    sta fp_p+1
+    pla
+    sta fp_p
+    lda fs_op
+    jsr fs_match
+    php
+    jsr fs_map
+    plp
+    ldy fs_y
+    bcc @nx
+    lda #$57
+    sta (ptr),y
+    jmp @nx
+@back:
+    ldy fs_y
+    jmp @nx
+
+; fs_map: the window on side fp_n's page fs_h (offset fs_h x 256); ptr = its
+; first byte
+fs_map:
+    ldx fp_n
+    cpx #FDS_KEPT
+    bcs @prg
+    lda fs_h                ; save SRAM page = base + offset >> 13
+    lsr
+    lsr
+    lsr
+    lsr
+    lsr
+    clc
+    adc fds_sbase,x
+    jsr sram_page
+    lda fs_h
+    and #$1F
+    ora #$60
+    bne @z
+@prg:
+    lda fs_h                ; PRG page = 32 x (n + 1) + offset >> 11
+    lsr
+    lsr
+    lsr
+    sta tmp
+    txa
+    clc
+    adc #1
+    asl
+    asl
+    asl
+    asl
+    asl
+    clc
+    adc tmp
+    ldx #FPGA_PRG_PAGE
+    stx N8_IDX
+    sta N8_DAT
+    lda fs_h
+    and #$07
+    ora #$48
+@z: sta ptr+1
+    lda #0
+    sta ptr
     rts
 
 ; ------------------------------------------------------------ menu start
@@ -950,6 +1205,13 @@ fds_flush:
     lda (dst),y
     cmp (src),y
     beq @same
+    cmp #$57                ; a read the menu relocated ($40 -> $57, see
+    bne @diff               ; fds_scan): the file keeps its $40
+    lda (src),y
+    cmp #$40
+    beq @same
+    lda #$57
+@diff:
     sta (src),y
     lda #1
     sta fp_have

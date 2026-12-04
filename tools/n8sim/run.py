@@ -30,6 +30,9 @@ def main():
     ap.add_argument("--frames", type=int, default=300)
     ap.add_argument("--min-frames", type=int, default=0, help="ignore self-loops before this frame")
     ap.add_argument("--hexfont", action="store_true")
+    ap.add_argument("--profile", help="OS.lbl: print CPU cycles per label from frame --profile-from on")
+    ap.add_argument("--profile-from", type=int, default=0)
+    ap.add_argument("--png", help="also save nametable 0 as a colour PNG (palettes, attributes, sprites)")
     ap.add_argument("--trace-sd", action="store_true")
     ap.add_argument("--sdsc", action="store_true", help="emulate a byte-addressed SDSC card")
     ap.add_argument("--sd-reject-writes", action="store_true", help="card answers every written block with a write error")
@@ -86,10 +89,15 @@ def main():
     fds = None
     vbl_len = {"ntsc": 2273, "pal": 7459, "dendy": 2273}[args.region]
     dark = []
+    prof = {} if args.profile else None
     while frame < args.frames and not cpu.halted:
         pc = cpu.pc
+        c0 = cpu.cycles
         cpu.step()
+        if prof is not None and frame >= args.profile_from:
+            prof[pc] = prof.get(pc, 0) + cpu.cycles - c0
         board.ppu.now = cpu.cycles
+        board.ppu.pc = pc
         if fds is None and board.fpga == "game" and board.map_idx == 0xFE:
             fds = fds_hand_over(board, cpu, args.fds_frames, args.fds_call, args.fds_poke)
             break
@@ -114,10 +122,14 @@ def main():
     if args.hexfont:
         charmap = lambda t: "0123456789ABCDEF"[t - 1] if 1 <= t <= 16 else " "  # noqa: E731
     print(board.screen_text(charmap))
+    if args.png:
+        save_png(board, args.png)
+    if prof is not None:
+        print_profile(prof, args.profile)
     print("-" * 32)
     print("frames %d, cycles %d, PC $%04X%s" % (frame, cpu.cycles, cpu.pc,
           ", HALTED on unknown opcode $%02X" % board.read(cpu.pc) if cpu.halted else ""))
-    print("backdrop colour (palette $3F00): $%02X, rendering %s" % (board.ppu.pal[0], "on" if board.ppu.mask & 0x08 else "off"))
+    print("backdrop colour (palette $3F00): $%02X, rendering %s, PPUMASK $%02X, OAM %s" % (board.ppu.pal[0], "on" if board.ppu.mask & 0x08 else "off", board.ppu.mask, board.ppu.oam[:20].hex()))
     print("FPGA regs:", " ".join("$%02X=$%02X" % kv for kv in sorted(board.fpga_regs.items())))
     print("CPLD: ctl=$%02X mem=$%02X nCONFIG pulses=%d, FPGA %s, config: %s, bugs: %d" %
           (board.ctl, board.mem_mode, board.nconfig_pulses, board.fpga, board.cfg_result, board.bug_count))
@@ -153,6 +165,77 @@ def main():
     if args.sram:
         with open(args.sram, "wb") as f:
             f.write(board.sram)
+
+
+def print_profile(prof, lbl):
+    labels = []
+    for line in open(lbl):
+        p = line.split()
+        if len(p) >= 3 and not p[2].startswith(".@") and "@" not in p[2]:
+            labels.append((int(p[1], 16), p[2].lstrip(".")))
+    labels.sort()
+    import bisect
+    keys = [a for a, _ in labels]
+    per = {}
+    for pc, c in prof.items():
+        i = bisect.bisect_right(keys, pc) - 1
+        name = labels[i][1] if i >= 0 and pc >= 0x8000 else "$%04X" % (pc & 0xFF00)
+        per[name] = per.get(name, 0) + c
+    total = sum(per.values())
+    print("profile: %d cycles" % total)
+    for name, c in sorted(per.items(), key=lambda kv: -kv[1])[:25]:
+        print("  %-20s %9d  %5.1f%%" % (name, c, 100.0 * c / total))
+
+
+# NES 2C02 palette (RGB), for colour PNGs
+NES_RGB = [int(x, 16) for x in (
+    "626262 001FB2 2404C8 5200B2 730076 800024 730B00 522800 244400 005700 005C00 005324 003C76 000000 000000 000000 "
+    "ABABAB 0D57FF 4B30FF 8A13FF BC08D6 D21269 C72E00 9D5400 607B00 209800 00A300 009942 007DB4 000000 000000 000000 "
+    "FFFFFF 53AEFF 9085FF D365FF FF57FF FF5DCF FF7757 FA9E00 BDC700 7AE700 43F611 26EF7E 2CD5F6 4E4E4E 000000 000000 "
+    "FFFFFF B6E1FF CED1FF E9C3FF FFBCFF FFBDF4 FFC6C3 FFD59A E9E681 CEF481 B6FB9A A9FAC3 A9F0F4 B8B8B8 000000 000000").split()]
+
+
+def save_png(board, path, scale=2):
+    """Nametable 0 with the real palettes (attributes, sprite palettes)."""
+    from PIL import Image
+    img = Image.new("RGB", (256, 240))
+    px = img.load()
+    pal = board.ppu.pal
+    nt = board.ppu.nt
+    bgbase = 0x1000 if board.ppu.ctrl & 0x10 else 0
+
+    def rgb(i):
+        v = NES_RGB[pal[i] & 0x3F]
+        return (v >> 16, (v >> 8) & 255, v & 255)
+    for r in range(30):
+        for c in range(32):
+            t = nt[r * 32 + c]
+            at = nt[0x3C0 + (r // 4) * 8 + c // 4]
+            pn = (at >> (((r & 2) << 1) | (c & 2))) & 3
+            for y in range(8):
+                p0 = board.chr_read(bgbase + t * 16 + y)
+                p1 = board.chr_read(bgbase + t * 16 + y + 8)
+                for x in range(8):
+                    v = ((p0 >> (7 - x)) & 1) | (((p1 >> (7 - x)) & 1) << 1)
+                    px[c * 8 + x, r * 8 + y] = rgb(pn * 4 + v if v else 0)
+    if board.ppu.mask & 0x10:             # sprites (8x8)
+        base = 0x1000 if board.ppu.ctrl & 8 else 0
+        oam = board.ppu.oam
+        for i in range(63, -1, -1):
+            sy, t, at, sx = oam[i * 4:i * 4 + 4]
+            if sy >= 0xEF:
+                continue
+            for y in range(8):
+                yy = 7 - y if at & 0x80 else y
+                p0 = board.chr_read(base + t * 16 + yy)
+                p1 = board.chr_read(base + t * 16 + yy + 8)
+                for x in range(8):
+                    xx = 7 - x if at & 0x40 else x
+                    v = ((p0 >> (7 - xx)) & 1) | (((p1 >> (7 - xx)) & 1) << 1)
+                    X, Y = sx + x, sy + 1 + y
+                    if v and X < 256 and Y < 240:
+                        px[X, Y] = rgb(16 + (at & 3) * 4 + v)
+    img.resize((256 * scale, 240 * scale), Image.NEAREST).save(path)
 
 
 def fds_hand_over(board, cpu, frames, call=None, pokes=()):
@@ -202,6 +285,7 @@ def fds_hand_over(board, cpu, frames, call=None, pokes=()):
     cpu.irq_line = fb.irq_line
     frame, next_vblank, game_frame = 0, cpu.cycles + 29780, None
     while frame < frames and not cpu.halted:
+        fb.pc = cpu.pc
         c = cpu.step()
         fb.advance(c if c else 2)
         if cpu.cycles >= next_vblank:

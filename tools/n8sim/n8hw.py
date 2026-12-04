@@ -28,6 +28,8 @@ class PPU:
         self.buffer = 0
         self.nt = bytearray(0x800)        # console CIRAM
         self.pal = bytearray(32)
+        self.oam = bytearray(256)         # sprites ($2003/$2004, $4014 DMA)
+        self.oam_addr = 0
         self.chr_read = None              # callbacks set by the board
         self.chr_write = None
         self.one_screen = True            # menu mode: CIRAM A10 = 0
@@ -87,9 +89,18 @@ class PPU:
             self.ctrl = v
         elif reg == 1:
             self.mask = v
+        elif reg == 3:
+            self.oam_addr = v
+        elif reg == 4:
+            if (self.mask & 0x18) and self.now > self.vbl_end and self.warn:
+                self.warn("OAMDATA write while rendering is on, outside vblank (PC $%04X)" % getattr(self, "pc", 0))
+            self.oam[self.oam_addr] = v
+            self.oam_addr = (self.oam_addr + 1) & 0xFF
         elif reg == 5:
             self.latch = not self.latch
         elif reg == 6:
+            if (self.mask & 0x18) and self.now > self.vbl_end and self.warn:
+                self.warn("PPUADDR write while rendering is on, outside vblank (PC $%04X)" % getattr(self, "pc", 0))
             if not self.latch:
                 self.addr = ((v & 0x3F) << 8) | (self.addr & 0xFF)
             else:
@@ -97,7 +108,7 @@ class PPU:
             self.latch = not self.latch
         elif reg == 7:
             if (self.mask & 0x18) and self.now > self.vbl_end and self.warn:
-                self.warn("PPUDATA write to $%04X while rendering is on, outside vblank" % self.addr)
+                self.warn("PPUDATA write to $%04X while rendering is on, outside vblank (PC $%04X)" % (self.addr, getattr(self, "pc", 0)))
             self.vram_write(self.addr, v)
             self.addr = (self.addr + (32 if self.ctrl & 4 else 1)) & 0x3FFF
 
@@ -343,6 +354,10 @@ class N8Board:
             return
         if a < 0x4000:
             self.ppu.write(a & 7, v)
+            return
+        if a == 0x4014:                   # OAM DMA from CPU page v
+            for i in range(256):
+                self.ppu.oam[(self.ppu.oam_addr + i) & 0xFF] = self.ram[((v << 8) + i) & 0x7FF]
             return
         if a == 0x4016:
             if v & 1:

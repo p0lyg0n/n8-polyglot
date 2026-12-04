@@ -99,6 +99,23 @@
 
 ## Done
 
+- **FDS: $403x reads moved to $5730-$5733** (2026-12-05; hardware, AV
+  Famicom: Zelda II loads, saves, and swaps A/B by itself; Apple Town Story
+  and Ice Climber run too). This board never
+  passes CPU reads of $4020-$40FF to the CPU (open bus $40), so a game's own
+  `LDA $4032` "change side" loop never saw the disk go. `map_fds.v` answers
+  $4030-$4033 at $5730-$5733 as well (same side effects, polls still count
+  for the auto swap); the menu relocates every absolute read of $4030-$4033
+  in the BIOS (17 in this dump, minus the patched ones) and in the PRG files
+  of every side (`fds_bios_scan`, `fds_scan`: $40 -> $57; Zelda II 6 on side
+  A, Zelda 4), and `fds_flush` keeps the file's $40. Simulator
+  (`N8SIM_OPEN_4030=1 N8SIM_OPEN_4033=1`, the model has the mirror): the
+  game's own disk check sees eject and insert (the old menu hangs there),
+  save `$8523` + power-on writes back exactly the changed bytes, no $57 in
+  the .fds; the normal bus passes the same tests. Known limit: a save file
+  is a PRG file too - a byte sequence like `AD 32 40` in save data would be
+  changed as well.
+
 - **Mapper 18 (Jaleco SS88006)** (2026-11-29; hardware 2026-11-30: The Lord
   of King): `map_ss88006.v`
   (`n8_ss88006` -> `118.RBF`). PRG 3 x 8 KB + fixed last, 8 x 1 KB CHR, both

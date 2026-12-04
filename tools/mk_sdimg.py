@@ -68,7 +68,7 @@ class Fat32:
 def short_name(name, used):
     base, ext = os.path.splitext(name)
     ext = ext[1:]
-    clean = lambda s: "".join(ch for ch in s.upper() if ch.isalnum() or ch in "_-~!#$%&'()@^{}")  # noqa: E731
+    clean = lambda s: "".join(ch for ch in s.upper() if (ch.isascii() and ch.isalnum()) or ch in "_-~!#$%&'()@^{}")  # noqa: E731
     b, e = clean(base), clean(ext)[:3]
     if b[:8] == base.upper() and e == ext.upper() and len(base) <= 8 and (b, e) not in used:
         used.add((b, e))

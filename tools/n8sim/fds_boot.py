@@ -233,6 +233,12 @@ class FDSBoard:
 
     def read(self, a):
         prev, self.last_addr = self.last_addr, a
+        if 0x5730 <= a <= 0x5733:                    # the core's mirror of
+            return self.read_reg(a - 0x1700, prev)   # $4030-$4033 (reaches
+        return self.read_reg(a, prev)                # the CPU on every board)
+
+    def read_reg(self, a, prev):
+        mirror = self.last_addr != a
         if a == 0x4032 and prev < 0xE000 and self.ap_arm and not self.no_disk():
             self.ap_gap = 0                          # a game poll of $4032
             if self.ap_cnt == AUTO_POLLS:
@@ -244,7 +250,19 @@ class FDSBoard:
                 self.ap_cnt += 1
         if 0x5720 <= a <= 0x572F:
             return STUB2[a - 0x5720]
-        return self._read(a)
+        if mirror:
+            if a == 0x4033:
+                return 0x80
+            return self._read(a)
+        v = self._read(a)
+        if 0x4030 <= a <= 0x4033 and os.environ.get("N8SIM_OPEN_4030"):
+            # a console that keeps these reads off the cartridge: the core
+            # still sees the read (acknowledges), the CPU gets open bus
+            if getattr(self, "pc", 0) not in getattr(self, "pcs403x", set()):
+                self.pcs403x = getattr(self, "pcs403x", set()) | {self.pc}
+                print("note: $%04X read at PC $%04X" % (a, self.pc))
+            return 0x40
+        return v
 
     def id_write(self, y, v):
         """the stub's STA $5710,Y: byte 9 first, byte 0 last"""
@@ -291,7 +309,12 @@ class FDSBoard:
             ready = self.io_en and self.running() and self.ph not in (ST_STOP, ST_END)
             nd = 1 if self.no_disk() else 0
             return 0x40 | (nd << 2) | (0 if ready else 2) | nd
-        if a == 0x4033:
+        if a == 0x4033:                          # N8SIM_OPEN_4033=1: a console that
+            if os.environ.get("N8SIM_OPEN_4033"):    # keeps $4033 reads off the cart
+                if getattr(self, "pc", 0) not in getattr(self, "pcs4033", set()):
+                    self.pcs4033 = getattr(self, "pcs4033", set()) | {self.pc}
+                    print("note: $4033 read at PC $%04X" % self.pc)
+                return 0x40                          # (open bus: the address high byte)
             return 0x80
         if 0x5700 <= a <= 0x570F:
             r, w = self.rd_off, self.wr_off()
