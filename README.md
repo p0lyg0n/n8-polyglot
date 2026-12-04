@@ -1,9 +1,9 @@
-# N8 Polyglot — multilingual menu for EverDrive N8 clone cartridges (NES / Famicom)
+# N8 Polyglot — multilingual menu for EverDrive N8-type flash cartridges (NES / Famicom)
 
 **English · 日本語 · 한국어 · Español · Português · Français · Deutsch · Italiano · Русский · Ελληνικά**
 
-N8 Polyglot is a free replacement menu (`OS.BIN`) for **EverDrive N8 clone
-cartridges** (NES 72-pin and Famicom 60-pin). It shows the menu **and your
+N8 Polyglot is a free replacement menu (`OS.BIN`) for **N8-type flash
+cartridges** (EverDrive N8 family) (NES 72-pin and Famicom 60-pin). It shows the menu **and your
 file names** in 10 languages: English, Japanese (kana and kanji), Korean
 (Hangul), Spanish, Portuguese, French, German, Italian, Russian (Cyrillic)
 and Greek.
@@ -42,8 +42,8 @@ Jump to your language:
 
 ### What you need
 
-- An **EverDrive N8 clone** cartridge (the kind sold online as "EverDrive N8",
-  "N8 flash cart", often with a FPGA board inside).
+- An **N8-type flash cartridge** (sold online as "EverDrive N8" or
+  "N8 flash cart", with an FPGA board inside).
 - A **microSD / SD card** (up to 32 GB is the safest choice), formatted as **FAT32**.
 - A computer with an SD card reader.
 
@@ -117,7 +117,7 @@ the safe way above.
 
 ## 日本語
 
-**エバードライブN8互換機（ファミコン／NES）用の日本語・多言語メニュー**です。
+**エバードライブN8タイプのフラッシュカートリッジ（ファミコン／NES）用の日本語・多言語メニュー**です。
 メニューの文字と**ファイル名**が日本語（ひらがな・カタカナ・漢字）で表示されます。
 ほかに英語・韓国語・スペイン語・ポルトガル語・フランス語・ドイツ語・
 イタリア語・ロシア語・ギリシャ語に切り替えられます。
@@ -130,7 +130,7 @@ the safe way above.
 
 ### 用意するもの
 
-- **エバードライブN8の互換機**（通販で「EverDrive N8」「N8 フラッシュカート」として売られているもの）
+- **エバードライブN8タイプのカートリッジ**（通販で「EverDrive N8」「N8 フラッシュカート」として売られているもの）
 - **microSD / SDカード**（32GB以下が安心）。**FAT32** で使います
 - SDカードを読めるパソコン
 
@@ -199,12 +199,12 @@ the safe way above.
 
 ## 한국어
 
-**에버드라이브 N8 호환 카트리지(패미컴/NES)용 다국어 메뉴**입니다. 메뉴와
+**에버드라이브 N8 타입 플래시 카트리지(패미컴/NES)용 다국어 메뉴**입니다. 메뉴와
 **파일 이름이 한글로** 표시됩니다(`젤다의 전설.nes` 등, `????`로 깨지지 않음).
 일본어, 영어 등 10개 언어를 지원합니다. 원래 EverDrive 제작사 Krikzz와는 관계없습니다.
 
 ### 준비물
-- 에버드라이브 N8 호환 카트리지, microSD/SD 카드(32GB 이하 권장, **FAT32**), SD 카드를 읽을 수 있는 PC
+- 에버드라이브 N8 타입 카트리지, microSD/SD 카드(32GB 이하 권장, **FAT32**), SD 카드를 읽을 수 있는 PC
 
 ### 설치
 1. SD 카드의 내용(게임, 세이브)을 PC에 **백업**합니다.
@@ -232,11 +232,11 @@ the safe way above.
 
 > ⚠️ `EDFC` 폴더만 **먼저, 단독으로** 복사하고, 복사가 끝난 뒤 게임을 복사하세요. 업데이트할 때도 백업 → 포맷 → `EDFC` 먼저 → `EDFC/SAVE`, `EDFC/FAV.BIN`, 게임 순서로 넣는 것이 안전합니다.
 
-**Menú multilingüe para cartuchos clon de EverDrive N8 (NES / Famicom).**
+**Menú multilingüe para cartuchos tipo EverDrive N8 (NES / Famicom).**
 Muestra el menú y **los nombres de archivo con tildes y ñ** (`Ñandú.nes`) y en 10 idiomas.
 No está hecho por Krikzz ni tiene relación con él.
 
-**Necesitas:** un cartucho clon EverDrive N8, una tarjeta microSD/SD (mejor ≤ 32 GB) en **FAT32** y un ordenador.
+**Necesitas:** un cartucho tipo EverDrive N8, una tarjeta microSD/SD (mejor ≤ 32 GB) en **FAT32** y un ordenador.
 
 **Instalación**
 1. Haz una **copia de seguridad** de la tarjeta (juegos y partidas).
@@ -257,11 +257,11 @@ No está hecho por Krikzz ni tiene relación con él.
 
 ## Português
 
-**Menu multilíngue para cartuchos clone do EverDrive N8 (NES / Famicom).**
+**Menu multilíngue para cartuchos tipo EverDrive N8 (NES / Famicom).**
 Mostra o menu e **os nomes de arquivo com acentos** (`Ação.nes`) em 10 idiomas.
 Não é feito pela Krikzz nem tem ligação com ela.
 
-**Você precisa de:** um cartucho clone EverDrive N8, um cartão microSD/SD (de preferência ≤ 32 GB) em **FAT32** e um computador.
+**Você precisa de:** um cartucho tipo EverDrive N8, um cartão microSD/SD (de preferência ≤ 32 GB) em **FAT32** e um computador.
 
 **Instalação**
 1. Faça **backup** do cartão (jogos e saves).
@@ -282,11 +282,11 @@ Não é feito pela Krikzz nem tem ligação com ela.
 
 ## Français
 
-**Menu multilingue pour cartouches clones EverDrive N8 (NES / Famicom).**
+**Menu multilingue pour cartouches de type EverDrive N8 (NES / Famicom).**
 Affiche le menu et **les noms de fichiers accentués** (`Château.nes`) en 10 langues.
 Ni fait par Krikzz, ni affilié à Krikzz.
 
-**Il faut :** une cartouche clone EverDrive N8, une carte microSD/SD (idéalement ≤ 32 Go) en **FAT32** et un ordinateur.
+**Il faut :** une cartouche de type EverDrive N8, une carte microSD/SD (idéalement ≤ 32 Go) en **FAT32** et un ordinateur.
 
 **Installation**
 1. **Sauvegardez** le contenu de la carte (jeux, sauvegardes).
@@ -307,11 +307,11 @@ Ni fait par Krikzz, ni affilié à Krikzz.
 
 ## Deutsch
 
-**Mehrsprachiges Menü für EverDrive-N8-Klon-Module (NES / Famicom).**
+**Mehrsprachiges Menü für Module vom Typ EverDrive N8 (NES / Famicom).**
 Zeigt das Menü und **Dateinamen mit Umlauten** (`Straße Über.nes`) in 10 Sprachen.
 Nicht von Krikzz und nicht mit Krikzz verbunden.
 
-**Du brauchst:** ein EverDrive-N8-Klon-Modul, eine microSD/SD-Karte (am besten ≤ 32 GB) mit **FAT32** und einen Computer.
+**Du brauchst:** ein Modul vom Typ EverDrive N8, eine microSD/SD-Karte (am besten ≤ 32 GB) mit **FAT32** und einen Computer.
 
 **Installation**
 1. **Sichere** den Inhalt der Karte (Spiele, Spielstände).
@@ -332,11 +332,11 @@ Nicht von Krikzz und nicht mit Krikzz verbunden.
 
 ## Italiano
 
-**Menu multilingue per cartucce clone EverDrive N8 (NES / Famicom).**
+**Menu multilingue per cartucce tipo EverDrive N8 (NES / Famicom).**
 Mostra il menu e **i nomi dei file con accenti** (`Città.nes`) in 10 lingue.
 Non è fatto da Krikzz né è affiliato a Krikzz.
 
-**Serve:** una cartuccia clone EverDrive N8, una scheda microSD/SD (meglio ≤ 32 GB) in **FAT32** e un computer.
+**Serve:** una cartuccia tipo EverDrive N8, una scheda microSD/SD (meglio ≤ 32 GB) in **FAT32** e un computer.
 
 **Installazione**
 1. Fai un **backup** della scheda (giochi, salvataggi).
@@ -357,11 +357,11 @@ Non è fatto da Krikzz né è affiliato a Krikzz.
 
 ## Русский
 
-**Многоязычное меню для клонов картриджа EverDrive N8 (NES / Famicom / Денди).**
+**Многоязычное меню для картриджей типа EverDrive N8 (NES / Famicom / Денди).**
 Меню и **имена файлов на русском** (`Тетрис.nes`) — больше никаких `????`. 10 языков.
 Не сделано Krikzz и не связано с Krikzz.
 
-**Нужно:** клон-картридж EverDrive N8, карта microSD/SD (лучше до 32 ГБ) в **FAT32** и компьютер.
+**Нужно:** картридж типа EverDrive N8, карта microSD/SD (лучше до 32 ГБ) в **FAT32** и компьютер.
 
 **Установка**
 1. Сделайте **резервную копию** карты (игры, сохранения).
@@ -382,11 +382,11 @@ Non è fatto da Krikzz né è affiliato a Krikzz.
 
 ## Ελληνικά
 
-**Πολύγλωσσο μενού για κασέτες-κλώνους EverDrive N8 (NES / Famicom).**
+**Πολύγλωσσο μενού για κασέτες τύπου EverDrive N8 (NES / Famicom).**
 Δείχνει το μενού και **ονόματα αρχείων στα ελληνικά** (`Ωμέγα.nes`), σε 10 γλώσσες.
 Δεν είναι προϊόν της Krikzz ούτε συνδέεται με αυτήν.
 
-**Χρειάζεστε:** κασέτα-κλώνο EverDrive N8, κάρτα microSD/SD (καλύτερα ≤ 32 GB) σε **FAT32** και υπολογιστή.
+**Χρειάζεστε:** κασέτα τύπου EverDrive N8, κάρτα microSD/SD (καλύτερα ≤ 32 GB) σε **FAT32** και υπολογιστή.
 
 **Εγκατάσταση**
 1. Κρατήστε **αντίγραφο ασφαλείας** της κάρτας (παιχνίδια, αποθηκεύσεις).
@@ -424,9 +424,9 @@ Non è fatto da Krikzz né è affiliato a Krikzz.
   used here only to say which cartridges this works with.
 - No games, BIOS or firmware dumps are included.
 
-<!-- search keywords: EverDrive N8 clone menu, N8 flash cart OS.BIN, NES Famicom flash cartridge Japanese menu, multilingual,
-エバードライブ N8 互換機 日本語 メニュー ファミコン 日本語ファイル名 文字化け,
-에버드라이브 N8 호환 한글 메뉴 패미컴 한글 파일명,
-EverDrive N8 clon menú español, EverDrive N8 clone menu português, menu français EverDrive N8 clone,
-EverDrive N8 Klon Menü deutsch Umlaute, EverDrive N8 clone menu italiano,
-EverDrive N8 клон меню на русском Денди Famicom, EverDrive N8 κλώνος ελληνικό μενού -->
+<!-- search keywords: EverDrive N8 menu, EverDrive N8 OS.BIN, N8 flash cart OS.BIN, NES Famicom flash cartridge Japanese menu, multilingual,
+エバードライブ N8 EverDrive N8 日本語 メニュー ファミコン 日本語ファイル名 文字化け,
+에버드라이브 N8 한글 메뉴 패미컴 한글 파일명,
+EverDrive N8 menú español, EverDrive N8 menu português, menu français EverDrive N8,
+EverDrive N8 Menü deutsch Umlaute, EverDrive N8 menu italiano,
+EverDrive N8 меню на русском Денди Famicom, EverDrive N8 ελληνικό μενού -->
