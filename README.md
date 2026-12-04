@@ -60,8 +60,14 @@ Jump to your language:
 4. Copy your games (`.nes`, `.fds`) to the card. Folders are fine.
 5. Put the card in the cartridge, the cartridge in the console, switch on.
 
-> **Why "first"?** The cartridge's start-up program can only read
-> `EDFC/OS.BIN` if it is stored in one piece. On an empty card it always is.
+> ⚠️ **Important — copy `EDFC` alone, first, on an empty card.** The
+> cartridge's start-up program can only read `EDFC/OS.BIN` if the file is
+> stored on the card in one piece. Windows and Mac do not guarantee that when
+> files are copied onto a card that already has (or had) other files — the
+> cartridge then shows a black screen or an error. On a freshly formatted,
+> empty card a file copied first is always in one piece. So:
+> copy **only** `EDFC`, wait until the copy has finished, and only then copy
+> your games. Do not drag `EDFC` and your games onto the card together.
 
 ### Choose your language
 
@@ -84,10 +90,17 @@ remembered.
 
 ### Update from an older version
 
-Copy the new `EDFC/OS.BIN` and `EDFC/FONT.BIN` over the old ones. If the
-cartridge no longer starts (black screen or an error from the cartridge),
-the copied `OS.BIN` is in pieces: back up the card, format it and install
-again as above (`EDFC` first).
+The safe way (recommended):
+1. Copy everything on the card to your computer (games, and the folder
+   `EDFC/SAVE` with your saves, and `EDFC/FAV.BIN` with your favorites).
+2. Format the card (FAT32).
+3. Copy the new `EDFC` folder to the card — alone, first.
+4. Copy your old `EDFC/SAVE` folder and `EDFC/FAV.BIN` back into `EDFC`,
+   then your games.
+
+Just copying the new `OS.BIN` over the old one often works too, but the
+computer may store it in pieces; then the cartridge no longer starts — do
+the safe way above.
 
 ### Problems
 
@@ -133,8 +146,14 @@ again as above (`EDFC` first).
 4. ゲーム（`.nes` / `.fds`）をカードにコピーします。フォルダ分けしてもかまいません。
 5. カードをカートリッジに入れ、本体に差して電源を入れます。
 
-> **なぜ「最初に」？** カートリッジの起動プログラムは、`EDFC/OS.BIN` が
-> カード上で1かたまりで置かれていないと読めません。空のカードに最初に入れれば必ずそうなります。
+> ⚠️ **大事：空のカードに、`EDFC` だけを最初にコピーしてください。**
+> カートリッジの起動プログラムは、`EDFC/OS.BIN` がカード上で「ひとかたまり」に
+> 置かれていないと読めません。WindowsやMacは、ほかのファイルが入っている
+> （入っていた）カードにコピーすると、ファイルをばらばらの場所に書くことがあり、
+> そうなると電源を入れても真っ黒、またはエラーになります。
+> フォーマットしたばかりの空のカードに最初にコピーしたファイルは、必ずひとかたまりになります。
+> **`EDFC` だけをコピーし、コピーが終わってから**ゲームをコピーしてください。
+> `EDFC` とゲームをいっしょにドラッグしないでください。
 
 ### 日本語にする
 
@@ -156,9 +175,15 @@ again as above (`EDFC` first).
 
 ### 古い版からの更新
 
-新しい `EDFC/OS.BIN` と `EDFC/FONT.BIN` を上書きコピーします。
-もし起動しなくなったら（真っ黒、またはカートリッジのエラー画面）、`OS.BIN` が
-ばらばらに書かれています。バックアップしてからフォーマットし、上の手順（`EDFC` を最初に）で入れ直してください。
+確実な方法（おすすめ）：
+1. カードの中身をすべてパソコンに保存します（ゲーム、セーブの入った `EDFC/SAVE` フォルダ、
+   お気に入りの `EDFC/FAV.BIN`）。
+2. カードをフォーマットします（FAT32）。
+3. 新しい `EDFC` フォルダを**それだけ・最初に**カードへコピーします。
+4. 保存しておいた `EDFC/SAVE` フォルダと `EDFC/FAV.BIN` を `EDFC` の中に戻し、そのあとゲームをコピーします。
+
+新しい `OS.BIN` を上書きコピーするだけでも動くことは多いですが、パソコンがファイルを
+ばらばらに書くと起動しなくなります。そのときは上の確実な方法で入れ直してください。
 
 ### こまったとき
 
@@ -205,6 +230,8 @@ again as above (`EDFC` first).
 
 ## Español
 
+> ⚠️ `EDFC` 폴더만 **먼저, 단독으로** 복사하고, 복사가 끝난 뒤 게임을 복사하세요. 업데이트할 때도 백업 → 포맷 → `EDFC` 먼저 → `EDFC/SAVE`, `EDFC/FAV.BIN`, 게임 순서로 넣는 것이 안전합니다.
+
 **Menú multilingüe para cartuchos clon de EverDrive N8 (NES / Famicom).**
 Muestra el menú y **los nombres de archivo con tildes y ñ** (`Ñandú.nes`) y en 10 idiomas.
 No está hecho por Krikzz ni tiene relación con él.
@@ -217,6 +244,8 @@ No está hecho por Krikzz ni tiene relación con él.
 3. Copia la carpeta **`EDFC`** (dentro de `SD`) a la tarjeta **antes que nada**.
 4. Copia tus juegos (`.nes`, `.fds`).
 5. Mete la tarjeta en el cartucho y enciende la consola.
+
+> ⚠️ Copia **solo** `EDFC` primero y espera a que termine; después, los juegos. Para actualizar, lo seguro es: copia de seguridad → formatear → `EDFC` primero → devolver `EDFC/SAVE`, `EDFC/FAV.BIN` y los juegos.
 
 **Cambiar a español:** pulsa **SELECT** (ayuda), luego **START** hasta ver «ESPAÑOL», y **B** para volver. Se guarda al apagar.
 
@@ -241,6 +270,8 @@ Não é feito pela Krikzz nem tem ligação com ela.
 4. Copie seus jogos (`.nes`, `.fds`).
 5. Coloque o cartão no cartucho e ligue o console.
 
+> ⚠️ Copie **só** a pasta `EDFC` primeiro e espere terminar; depois, os jogos. Para atualizar, o seguro é: backup → formatar → `EDFC` primeiro → devolver `EDFC/SAVE`, `EDFC/FAV.BIN` e os jogos.
+
 **Mudar para português:** aperte **SELECT** (ajuda), depois **START** até aparecer «PORTUGUÊS», e **B** para voltar. A escolha fica salva.
 
 **Botões:** ↑↓ mover · ←→ página · A abrir / menu do arquivo · B voltar · START recentes/favoritos · SELECT+←→ pular pela inicial · SELECT+↑↓ ordem · SELECT ajuda.
@@ -263,6 +294,8 @@ Ni fait par Krikzz, ni affilié à Krikzz.
 3. Copiez le dossier **`EDFC`** (dans `SD`) sur la carte **en premier**.
 4. Copiez vos jeux (`.nes`, `.fds`).
 5. Mettez la carte dans la cartouche et allumez la console.
+
+> ⚠️ Copiez **seulement** `EDFC` d’abord et attendez la fin de la copie, puis les jeux. Pour une mise à jour, le plus sûr : sauvegarde → formatage → `EDFC` d’abord → remettre `EDFC/SAVE`, `EDFC/FAV.BIN` et les jeux.
 
 **Passer en français :** appuyez sur **SELECT** (aide), puis **START** jusqu’à « FRANÇAIS », et **B** pour revenir. Le choix est conservé.
 
@@ -287,6 +320,8 @@ Nicht von Krikzz und nicht mit Krikzz verbunden.
 4. Kopiere deine Spiele (`.nes`, `.fds`).
 5. Karte ins Modul, Modul in die Konsole, einschalten.
 
+> ⚠️ Kopiere **nur** `EDFC` zuerst und warte, bis das Kopieren fertig ist; erst dann die Spiele. Für ein Update am sichersten: sichern → formatieren → `EDFC` zuerst → `EDFC/SAVE`, `EDFC/FAV.BIN` und die Spiele zurückkopieren.
+
 **Auf Deutsch umstellen:** **SELECT** (Hilfe), dann **START**, bis „DEUTSCH“ erscheint, mit **B** zurück. Die Wahl bleibt gespeichert.
 
 **Tasten:** ↑↓ bewegen · ←→ Seite · A öffnen / Dateimenü · B zurück · START Zuletzt/Favoriten · SELECT+←→ zum Anfangsbuchstaben · SELECT+↑↓ Sortierung · SELECT Hilfe.
@@ -309,6 +344,8 @@ Non è fatto da Krikzz né è affiliato a Krikzz.
 3. Copia la cartella **`EDFC`** (in `SD`) sulla scheda **per prima**.
 4. Copia i tuoi giochi (`.nes`, `.fds`).
 5. Inserisci la scheda nella cartuccia e accendi la console.
+
+> ⚠️ Copia **solo** `EDFC` per prima e aspetta la fine della copia, poi i giochi. Per aggiornare, la via sicura: backup → formattare → `EDFC` per prima → rimettere `EDFC/SAVE`, `EDFC/FAV.BIN` e i giochi.
 
 **Passare all’italiano:** premi **SELECT** (aiuto), poi **START** finché appare «ITALIANO», e **B** per tornare. La scelta resta salvata.
 
@@ -333,6 +370,8 @@ Non è fatto da Krikzz né è affiliato a Krikzz.
 4. Скопируйте игры (`.nes`, `.fds`).
 5. Вставьте карту в картридж и включите приставку.
 
+> ⚠️ Сначала скопируйте **только** папку `EDFC` и дождитесь окончания копирования, потом игры. Для обновления надёжнее всего: резервная копия → форматирование → `EDFC` первой → вернуть `EDFC/SAVE`, `EDFC/FAV.BIN` и игры.
+
 **Включить русский:** нажмите **SELECT** (справка), затем **START**, пока не появится «РУССКИЙ», и **B** для возврата. Выбор сохраняется.
 
 **Кнопки:** ↑↓ курсор · ←→ страница · A открыть / меню файла · B назад · START недавние/избранное · SELECT+←→ переход по букве · SELECT+↑↓ сортировка · SELECT справка.
@@ -355,6 +394,8 @@ Non è fatto da Krikzz né è affiliato a Krikzz.
 3. Αντιγράψτε τον φάκελο **`EDFC`** (μέσα στο `SD`) στην κάρτα **πρώτο**.
 4. Αντιγράψτε τα παιχνίδια σας (`.nes`, `.fds`).
 5. Βάλτε την κάρτα στην κασέτα και ανοίξτε την κονσόλα.
+
+> ⚠️ Αντιγράψτε **μόνο** τον φάκελο `EDFC` πρώτα και περιμένετε να τελειώσει, μετά τα παιχνίδια. Για ενημέρωση, το ασφαλέστερο: αντίγραφο → διαμόρφωση → `EDFC` πρώτο → επαναφορά `EDFC/SAVE`, `EDFC/FAV.BIN` και παιχνιδιών.
 
 **Ελληνικά στο μενού:** πατήστε **SELECT** (βοήθεια), μετά **START** μέχρι να εμφανιστεί «ΕΛΛΗΝΙΚΑ», και **B** για επιστροφή. Η επιλογή αποθηκεύεται.
 
