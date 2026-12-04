@@ -12,6 +12,7 @@ python3 tools/mk_font.py >/dev/null && python3 tools/mk_splash.py font.chr
 DEF=""
 [ "$ORIG_CORES" = "1" ] && DEF="-D ORIG_CORES"
 [ "$PERSONAL" = "1" ] && DEF="$DEF -D PERSONAL"
+[ "$FDSPROBE" = "1" ] && DEF="$DEF -D FDSPROBE"
 ca65 -g $DEF -o build/main.o src/main.s
 ld65 -C os.cfg -o build/OS.BIN -m build/OS.map -Ln build/OS.lbl build/main.o
 echo "OK: build/OS.BIN $DEF"

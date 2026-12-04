@@ -161,6 +161,19 @@ fds_bios_orig2:  .byte $20, $A3, $E7
 fds_bios_patch2: .byte $20, $08, $57
 fds_bios_orig3:  .byte $20, $E3, $E6
 fds_bios_patch3: .byte $20, $20, $57
+; $E66B EOR $4033 -> EOR #$80 (battery good): some consoles (NES-side
+; clones) keep reads of $4033 from the cartridge; the BIOS then gets open bus
+; ($40, bit 7 clear) and stops with ERR.02 (battery) before any disk access
+fds_bios_orig4:  .byte $4D, $33, $40
+fds_bios_patch4: .byte $49, $80, $EA
+; The same consoles keep $4030 reads too: open bus $40 has bit 6 set (end of
+; head), the BIOS stops after block 0 with ERR.28. The four status checks
+; after a block ($E70B ERR.28, $E720 ERR.27, $E72E ERR.29, $E768 ERR.28) read
+; LDA #$00 instead (no error): the core hands the data over through its
+; window, end and CRC states do not occur; an overrun (ERR.27) is no longer
+; reported. $E1F0 (timer IRQ acknowledge) stays: the core sees the read.
+fds_st_lo:  .byte <$4F0B, <$4F20, <$4F2E, <$4F68
+fds_st_hi:  .byte >$4F0B, >$4F20, >$4F2E, >$4F68
 
 ; launch_fds: load and start the FDS image in LIST record `sel` (after
 ; fds_detect). Returns only on error (carry set, A = code), with the menu's
@@ -291,6 +304,52 @@ fds_go:
     sta $4C45,x
     dex
     bpl @pt2
+    ldx #2                  ; $E66B = page 16 + $66B
+@ck4:
+    lda $4E6B,x
+    cmp fds_bios_orig4,x
+    beq :+
+    jmp @badbios
+:   dex
+    bpl @ck4
+    ldx #2
+@pt4:
+    lda fds_bios_patch4,x
+    sta $4E6B,x
+    dex
+    bpl @pt4
+    ldx #3                  ; $4030 status reads: AD 30 40 -> A9 00 EA
+@st:
+    lda fds_st_lo,x
+    sta ptr
+    lda fds_st_hi,x
+    sta ptr+1
+    ldy #0
+    lda (ptr),y
+    cmp #$AD
+    bne @stbad
+    iny
+    lda (ptr),y
+    cmp #$30
+    bne @stbad
+    iny
+    lda (ptr),y
+    cmp #$40
+    bne @stbad
+    lda #$EA
+    sta (ptr),y
+    dey
+    lda #$00
+    sta (ptr),y
+    dey
+    lda #$A9
+    sta (ptr),y
+    dex
+    bpl @st
+    bmi @stok
+@stbad:
+    jmp @badbios
+@stok:
 
     ; --- block table staging area: all $FF
     lda #FDS_TBL_PAGE
@@ -309,6 +368,28 @@ fds_go:
     inx
     bne @ff
 
+.ifdef FDSPROBE
+    ; --- bus probe instead of the BIOS: code -> PRG $00000 (CPU $6000),
+    ; reset vector $FFFC (page 19 + $7FC) -> $6000
+    lda #0
+    jsr fds_window
+    ldx #0
+@pc:
+    lda fdsprobe_src,x
+    sta $4800,x
+    lda fdsprobe_src+$100,x
+    sta $4900,x
+    lda fdsprobe_src+$200,x
+    sta $4A00,x
+    inx
+    bne @pc
+    lda #FDS_BIOS_PAGE + 3
+    jsr fds_window
+    lda #<pr_start
+    sta $4FFC
+    lda #>pr_start
+    sta $4FFD
+.endif
     ; --- side 0 -> save SRAM $00000, sides 1-3 -> PRG $20000/$30000/$40000
     MOV32 f_clus, rom_clus
     jsr stream_open
@@ -431,6 +512,11 @@ fds_go:
     lda #$51
     sec
     rts
+
+.ifdef FDSPROBE
+.include "fdsprobe.s"
+.assert fdsprobe_end - fdsprobe_src <= $300, error, "probe > 768 bytes"
+.endif
 
 ; fds_window: PRG window page A at $4800 (dst = $4800, sink = PRG)
 fds_window:
